@@ -20,6 +20,7 @@
 #include "check_type_eval_flags_info.h"
 #include "eval_board_state_edit_info.h"
 #include "check_result_flags_info.h"
+#include "player_input_flags.h"
 
 int main() {
 
@@ -84,7 +85,7 @@ int main() {
 		{
 			PlayerInput::invalidPick();
 			continue;
-		}
+		} 
 		//---------------//---------------//--------------- MOVEMENT VALIDATION ---------------//---------------//---------------//---------------
 		//Obtain movement data for the picked piece
 		GetMovementInfoSystem::pickingInfo(board, movement_data);
@@ -134,6 +135,8 @@ int main() {
 			return 0;
 		};
 		std::cout << eval_check << '\n';
+
+		//castling
 
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 

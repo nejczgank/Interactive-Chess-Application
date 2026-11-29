@@ -1,5 +1,7 @@
 #include "player_input.h"
 
+using enum PlayerInputFlags::Label;
+
  std::tuple<int, int> PlayerInput::moveHandling() {
 
 	auto [picked_square, placement_square] = getInput();
@@ -14,53 +16,127 @@
 
 std::tuple<std::string, std::string> PlayerInput::getInput() {
 	
-	std::string format;
-	std::string picked_square;
-	std::string placement_square;
+	std::string format{};
+	ValidationComponent result{};
 
-	constexpr int MAX_FORMAT_LENGTH = 5;
-
-	while (true) {
+	do
+	{
 		std::cout << "make a move (sq1-sq2): ";
+		std::getline(std::cin, format);
+		result = validateInput(format);
 
-		if (!std::getline(std::cin, format)) {
-			continue;
-		}
+	} while (!result.is_valid);
 
-		if (format.length() != MAX_FORMAT_LENGTH) {
-			std::cout << "invalid format, try again\n";
-			continue;
-		}
-
-		picked_square = format.substr(0, 2);
-		placement_square = format.substr(3, 2);
-
-		if (validateInput(format, picked_square, placement_square)) {
-			break;
-		}
-
-		std::cout << "invalid format, try again\n";
-	}
-
-	return {picked_square, placement_square};
+	return { result.picked_square, result.placement_square };
 }
 
-bool PlayerInput::validateInput(std::string& format, std::string& picked_square, std::string& placement_square) {
+PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format) {
 
-	if (format[2] != '-') {
-		return false;
+	using enum PlayerInputFlags::ValidationSquare;
+
+	std::string picked_square{};
+	std::string placement_square{};
+
+	//redo input if the entry is empty
+	if (format.empty()) {
+		std::cout << "invalid format. Piece movement must be inserted. Try again\n";
+		return {false, picked_square, placement_square};
 	}
+	
+	//redo input if the entry isn't 5 or 6 characters long
+	if ((format.length() != MAX_FORMAT_LENGTH) &&
+		(format.length() != (MAX_FORMAT_LENGTH + CASTLING_CHAR_LEN)))
+	{
+		std::cout << "invalid format. Cannot exceed valid character length. Try again\n";
+		return { false, picked_square, placement_square };
+	}
+
+	//redo if a separation mdash is missing
+	if (format[MDASH_IDX] != '-') {
+		std::cout << "invalid format. Mdash required to separate picked and placed squares. Try again\n";
+		return { false, picked_square, placement_square };
+	}
+
+	//find first two numbers from the obtained format
+	picked_square = format.substr(0, 2);
+
+	//check whether the first square selection has valid bounds. otherwise redo
+	if (!validateBounds(format, picked_square, placement_square, picked)) {
+		std::cout << "invalid format. Square out of bounds. Try again\n";
+		return { false, picked_square, placement_square };
+	}
+
+	placement_square = format.substr(3, 2);
+		
+	//redo if placement square is outside of valid bounds
+	if (!validateBounds(format, picked_square, placement_square, placed) &&
+		format.length() == MAX_FORMAT_LENGTH)
+	{
+		std::cout << "invalid format. Square out of bounds. Try again\n";
+		return { false, picked_square, placement_square };
+	}
+
+	//EXTRA CASTLING VALIDATION
+	char* castling_option = &format[CASTLING_CHAR_IDX];
+
+	std::string adjusted_placement_square = format.substr(4, 2); //adjust to offset for C
+
+	//redo if castling positions were out of bounds
+	if (*castling_option == 'C' &&
+		format.length() == (MAX_FORMAT_LENGTH + CASTLING_CHAR_LEN) &&
+		!validateBounds(format, picked_square, adjusted_placement_square, placed))
+	{
+		std::cout << "invalid format. Castling squares out of bounds. Try again\n";
+		return { false, picked_square, adjusted_placement_square };
+	}
+
+	//return adjusted placement square if castling was valid
+	if (*castling_option == 'C' &&
+		format.length() == (MAX_FORMAT_LENGTH + CASTLING_CHAR_LEN) &&
+		validateBounds(format, picked_square, adjusted_placement_square, placed))
+	{
+		return { true, picked_square, adjusted_placement_square };
+	}
+
+	//return valid data for a regular move occurance
+	return { true, picked_square, placement_square};
+}
+
+bool PlayerInput::validateBounds(std::string& format, std::string& picked_square, std::string& placement_square, PlayerInputFlags::ValidationSquare square_type)
+{
+	using enum PlayerInputFlags::ValidationSquare;
 
 	if (picked_square == placement_square) {
 		return false;
 	}
 
-	if ((picked_square[0] < 'a' || picked_square[0] > 'h') || (picked_square[1] < '1' || picked_square[1] > '8')) {
+	if
+	(
+		square_type == picked &&
+		(
+			(picked_square[LETTER] < 'a' || picked_square[LETTER] > 'h') ||
+			(picked_square[NUMBER] < '1' || picked_square[NUMBER] > '8')
+		)
+	)
+	{
+		return false;
+	}
+
+	if
+	(
+		square_type == placed &&
+		(
+			(placement_square[LETTER] < 'a' || placement_square[LETTER] > 'h') ||
+			(placement_square[NUMBER] < '1' || placement_square[NUMBER] > '8')
+		)
+	)
+	{
 		return false;
 	}
 
 	return true;
 }
+
 
 int PlayerInput::convertToSquareIndex(std::string& square) { // im getting some weird numbers going on in here
 
