@@ -22,7 +22,7 @@ void BoardUpdatingSystem::updateBoards(GameStateContextComponent& game_state_ctx
 	*   en-passant occurred
 	*/
 
-	auto& [board, movement_data, pos_eval_data, /*VALID_PIECE_PLACEMENT,*/ en_passant_data] = game_state_ctx;
+	auto& [board, movement_data, pos_eval_data, en_passant_data, track_castling_state] = game_state_ctx;
 
 	//collect transient en-passant state for possible move reversals
 	//it doesn't make sense to un-compute en-passant
@@ -32,6 +32,9 @@ void BoardUpdatingSystem::updateBoards(GameStateContextComponent& game_state_ctx
 	
 	using enum occupancyInfo::occupancy;
 	using enum pieceInfo::piece;
+
+	//check whether current movement conditions affect castling state
+	getCastlingState(track_castling_state);
 
 	//check if a pawn just moved from it's initial position (a precondition to en-passant)
 	int const PAWN_DOUBLE_MOVED = (enPassantPrecondition(movement_data) > 0);
@@ -262,6 +265,11 @@ void BoardUpdatingSystem::enPassantDetectionHelper(const InitGameState::Board& b
 	movement_data.passant_mask = WHITE_PASSANT_MASK | BLACK_PASSANT_MASK;
 }
 
+CastlingStateComponent BoardUpdatingSystem::getCastlingState(CastlingStateComponent& track_castling_data)
+{
+	return track_castling_data;
+}
+
 void BoardUpdatingSystem::reverseMovement(GameStateContextComponent& game_state_ctx, uint64_t VALID_PIECE_PLACEMENT)
 {
 	/*
@@ -270,7 +278,7 @@ void BoardUpdatingSystem::reverseMovement(GameStateContextComponent& game_state_
 	* promotion rollbacks, and positional evaluation updates.
 	*/
 
-	auto& [board, movement_data, pos_eval_data, /*VALID_PIECE_PLACEMENT,*/ en_passant_data] = game_state_ctx;
+	auto& [board, movement_data, pos_eval_data, en_passant_data, track_castling_state] = game_state_ctx;
 
 	using enum occupancyInfo::occupancy;
 	using enum pieceInfo::piece;

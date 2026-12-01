@@ -27,6 +27,7 @@ namespace App
 {
 	enum Labels
 	{
+		NO_VALID_TURN = 0,
 		NO_VALID_PLACEMENT = 0ULL
 	};
 
@@ -64,13 +65,20 @@ int main() {
 	//Initialize validated placement bit information
 	uint64_t VALID_PIECE_PLACEMENT{};
 
+	//Initialize castling tracking data
+	CastlingStateComponent track_castling_state
+	{
+		not_moved, not_moved, not_moved, not_moved, //rooks
+		not_moved, not_moved						//kings
+	};
+
 	//Introduce Context Parameter Object
 	GameStateContextComponent game_state_ctx{
 		board,
 		movement_data,
 		pos_eval_data,
-		//VALID_PIECE_PLACEMENT,
-		en_passant_data
+		en_passant_data,
+		track_castling_state
 	};
 
 	//Initialize player turn state
@@ -81,13 +89,6 @@ int main() {
 	std::string winner{};
 	int eval_check{};
 	int prev_check{};
-
-	//Initialize castling tracking data
-	CastlingStateComponent track_castling_state
-	{
-		not_moved, not_moved, not_moved, not_moved, //rooks
-		not_moved, not_moved						//kings
-	};
 
 	while (true) {
 		//---------------//---------------//--------------- PREPERATION ---------------//---------------//---------------//---------------
@@ -103,7 +104,6 @@ int main() {
 		//enforce picked piece color correctness, and disallow an empty square to represent the picked piece
 		const int TURN = PlayerInput::turnValidation(board, movement_data, white_turn, black_turn);
 
-		constexpr int NO_VALID_TURN = 0;
 		if (TURN == NO_VALID_TURN)
 		{
 			PlayerInput::invalidPick();
