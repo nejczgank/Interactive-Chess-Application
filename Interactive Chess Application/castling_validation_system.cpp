@@ -5,6 +5,8 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	using enum CastlingData::Labels;
 	using enum occupancyInfo::occupancy;
 	using enum pieceInfo::piece;
+	using enum CheckOrCheckmateBlock::eval_flags;
+	using enum ExtractRayTypeInfo::ray_type;
 
 	auto& [bl_rook_moved, br_rook_moved, wl_rook_moved, wr_rook_moved,
 		   b_king_moved, w_king_moved,
@@ -36,8 +38,8 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	constexpr uint64_t W_CASTLE_POS = W_LEFT_CASTLE_POS | W_RIGHT_CASTLE_POS;
 	constexpr uint64_t B_CASTLE_POS = B_LEFT_CASTLE_POS | B_RIGHT_CASTLE_POS;
 
-	uint64_t color_castle_pos = (W_CASTLE_POS & -(uint64_t)(1 - color)) |
-							    (B_CASTLE_POS & -(uint64_t)color);
+	uint64_t color_castle_pos = (W_CASTLE_POS & 0ULL-(uint64_t)(1 - color)) |
+							    (B_CASTLE_POS & 0ULL-(uint64_t)color);
 
 	if ((PLACEMENT_BIT_MASK & color_castle_pos) == 0ULL) //placed position
 	{
@@ -69,7 +71,7 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 						(COMMON_COLOR_PIECES[init_king_mask]					 & BOARD.occupancy[COMMON_COLOR_PIECES[color]]) |
 						(~(init_rook_mask | COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]);
 
-		const uint64_t IF_PIECE_CPATH_FREE = -(uint64_t)(PATH == (init_rook_mask + COMMON_COLOR_PIECES[init_king_mask]));
+		const uint64_t IF_PIECE_CPATH_FREE = 0ULL-(uint64_t)(PATH == (init_rook_mask + COMMON_COLOR_PIECES[init_king_mask]));
 		return IF_PIECE_CPATH_FREE;
 	};
 	
@@ -80,16 +82,16 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	const uint64_t IF_WR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_right_rook_mask);
 
 	//if neither the rooks nor the kings have thus far moved
-	uint64_t IF_BL_CPATH_ENABLED = IF_BL_CPATH_FREE & -(uint64_t)(1 - bl_rook_moved) & -(uint64_t)(1 - b_king_moved);
-	uint64_t IF_BR_CPATH_ENABLED = IF_BR_CPATH_FREE & -(uint64_t)(1 - br_rook_moved) & -(uint64_t)(1 - b_king_moved);
-	uint64_t IF_WL_CPATH_ENABLED = IF_WL_CPATH_FREE & -(uint64_t)(1 - wl_rook_moved) & -(uint64_t)(1 - w_king_moved);
-	uint64_t IF_WR_CPATH_ENABLED = IF_WR_CPATH_FREE & -(uint64_t)(1 - wr_rook_moved) & -(uint64_t)(1 - w_king_moved);
+	uint64_t IF_BL_CPATH_ENABLED = IF_BL_CPATH_FREE & 0ULL-(uint64_t)(1 - bl_rook_moved) & 0ULL-(uint64_t)(1 - b_king_moved);
+	uint64_t IF_BR_CPATH_ENABLED = IF_BR_CPATH_FREE & 0ULL-(uint64_t)(1 - br_rook_moved) & 0ULL-(uint64_t)(1 - b_king_moved);
+	uint64_t IF_WL_CPATH_ENABLED = IF_WL_CPATH_FREE & 0ULL-(uint64_t)(1 - wl_rook_moved) & 0ULL-(uint64_t)(1 - w_king_moved);
+	uint64_t IF_WR_CPATH_ENABLED = IF_WR_CPATH_FREE & 0ULL-(uint64_t)(1 - wr_rook_moved) & 0ULL-(uint64_t)(1 - w_king_moved);
 
 	//if neither has thus far castled
-	IF_BL_CPATH_ENABLED &= -(uint64_t)(1 - b_castled);
-	IF_BR_CPATH_ENABLED &= -(uint64_t)(1 - b_castled);
-	IF_WL_CPATH_ENABLED &= -(uint64_t)(1 - w_castled);
-	IF_WR_CPATH_ENABLED &= -(uint64_t)(1 - w_castled);
+	IF_BL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled);
+	IF_BR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled);
+	IF_WL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled);
+	IF_WR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled);
 
 	//find whether any part of the path is being attacked by the enemy piece
 	//also find whether the king is under check
@@ -104,16 +106,31 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	const uint64_t IF_WHITE_RIGHT_KPATH = (WHITE_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
 
 	uint64_t SEL_KPATH = (IF_BLACK_LEFT_KPATH  & BLACK_LEFT_KPATH)   |
-							   (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH) |
-						       (IF_WHITE_LEFT_KPATH  & WHITE_LEFT_KPATH)   |
-						       (IF_WHITE_RIGHT_KPATH & WHITE_RIGHT_KPATH);
+						 (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH) |
+						 (IF_WHITE_LEFT_KPATH  & WHITE_LEFT_KPATH)   |
+						 (IF_WHITE_RIGHT_KPATH & WHITE_RIGHT_KPATH);
+	
+	ExtractPathComponent sim_path_data{ {}, attack_ray };
+	
+	bool is_check = false;
+
 	while (SEL_KPATH)
 	{
 		uint64_t processed_sq = (0ULL - SEL_KPATH) & SEL_KPATH; //lsb
 		SEL_KPATH &= ~(processed_sq);
 
-
+		is_check |= EvalCheckAndMateSystem::isSquareAttacked(game_state_ctx, std::countr_zero(processed_sq), sim_path_data, check);
 	}
 
-	return 0ULL;
+	uint64_t SEL_CPATH_ENABLED = (IF_BL_CPATH_ENABLED & PLACEMENT_BIT_MASK) |
+								 (IF_BR_CPATH_ENABLED & PLACEMENT_BIT_MASK) | 
+								 (IF_WL_CPATH_ENABLED & PLACEMENT_BIT_MASK) |
+								 (IF_WR_CPATH_ENABLED & PLACEMENT_BIT_MASK); 
+
+	const uint64_t VALID_MOVES =
+		0ULL-(uint64_t)(1 - is_check) & //if king or path not in check
+		SEL_CPATH_ENABLED &				//if checkmate not used and path clear
+		PLACEMENT_BIT_MASK;				//placement mask for the king at a designated spot where castled kings go
+
+	return VALID_MOVES;
 }

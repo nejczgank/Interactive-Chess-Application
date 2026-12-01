@@ -17,7 +17,6 @@
 #include "king_subopt_info.h"
 #include "extract_ray_type_info.h"
 #include "en_passant_state_component.h"
-#include "game_state_component.h"
 #include "attack_eval_flags_info.h"
 #include "processed_square_info.h"
 #include "extract_path_component.h"
@@ -30,6 +29,7 @@ class EvalCheckAndMateSystem {
 public:
 	//static void initState(InitGameState::Board&, MovementData&, const uint64_t, StalemateDataComponent&, const int, EvalCheckAndMateComponent&, TracePathComponent& path_data);
 	static int checkmateHandler(GameStateContextComponent&, uint64_t);
+	static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags); //used in castling
 
 private:
 	//intermediary struct definitions
@@ -93,7 +93,7 @@ private:
 	static inline SwitchTeamsComponent getSwitchedTeamsData(const GameStateContextComponent&);
 	static inline void switchTeams(GameStateContextComponent&, const SwitchTeamsComponent&, const uint64_t);
 	static int evalSquareAttack(GameStateContextComponent&, uint64_t, CheckTypeFlagsInfo::eval_flags, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
-	static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
+	//static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
 	static bool isAnyPieceAttacking(GameStateContextComponent&, pieceInfo::piece, ExtractPathComponent&, bool);
 	
 	//finding eligible blockers when a checkmate occurs
