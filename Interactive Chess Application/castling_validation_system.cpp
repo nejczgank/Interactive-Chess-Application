@@ -1,6 +1,104 @@
 #include "castling_validation_system.h"
 
-uint64_t CastlingValidation::validator()
+uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx)
 {
+	using enum CastlingData::Labels;
+	using enum occupancyInfo::occupancy;
+	using enum pieceInfo::piece;
+
+	auto& [bl_rook_moved, br_rook_moved, wl_rook_moved, wr_rook_moved,
+		   b_king_moved, w_king_moved,
+		   b_castled, w_castled] 
+		   = game_state_ctx.track_castling_state;
+
+	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = game_state_ctx;
+
+	//
+	//bitmasks of selected positions
+	const uint64_t PICKED_BIT_MASK	  =	(1ULL << MOVEMENT_DATA.picked_square_idx);
+	const uint64_t PLACEMENT_BIT_MASK = (1ULL << MOVEMENT_DATA.placement_square_idx);
+
+	//valid king move positions when castling
+	constexpr uint64_t B_LEFT_CASTLE_POS  = 0x400000000000000;
+	constexpr uint64_t B_RIGHT_CASTLE_POS = 0x4000000000000000;
+	constexpr uint64_t W_LEFT_CASTLE_POS  = 0x4;
+	constexpr uint64_t W_RIGHT_CASTLE_POS = 0x20;
+
+	//early return if selected positions don't match where the king should move from and to
+	auto& color = MOVEMENT_DATA.attacker_color;
+	int king_color = white_king * (1 - color) + black_king * color;
+
+	if ((PICKED_BIT_MASK & BOARD.pieces[king_color]) == 0ULL) //picked position
+	{
+		return 0ULL;
+	}
+
+	constexpr uint64_t W_CASTLE_POS = W_LEFT_CASTLE_POS | W_RIGHT_CASTLE_POS;
+	constexpr uint64_t B_CASTLE_POS = B_LEFT_CASTLE_POS | B_RIGHT_CASTLE_POS;
+
+	uint64_t color_castle_pos = (W_CASTLE_POS & -(uint64_t)(1 - color)) |
+							    (B_CASTLE_POS & -(uint64_t)color);
+
+	if ((PLACEMENT_BIT_MASK & color_castle_pos) == 0ULL) //placed position
+	{
+		return 0ULL;
+	}
+
+	//checking castling path clearance
+	constexpr uint64_t BLACK_LEFT_CPATH  = 0x1f00000000000000;
+	constexpr uint64_t BLACK_RIGHT_CPATH = 0xf000000000000000;
+	constexpr uint64_t WHITE_LEFT_CPATH  = 0x1f;
+	constexpr uint64_t WHITE_RIGHT_CPATH = 0xf0;
+
+	static const uint64_t COMMON_PIECE_MASKS[2][2] = {
+		{white, init_white_king_mask},
+		{black, init_black_king_mask}
+	};
+
+	const uint64_t* COMMON_COLOR_PIECES = COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
+	constexpr int _all = all;
+
+	//check whether the path between is clear and contains a king and a rook at the ends
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask)
+	{
+		constexpr int color = 0;
+		constexpr int init_king_mask = 1;
+		constexpr int all = 2;
+
+		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[COMMON_COLOR_PIECES[color]]) |
+						(COMMON_COLOR_PIECES[init_king_mask]					 & BOARD.occupancy[COMMON_COLOR_PIECES[color]]) |
+						(~(init_rook_mask | COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]);
+
+		const uint64_t IF_PIECE_CPATH_FREE = -(uint64_t)(PATH == (init_rook_mask + COMMON_COLOR_PIECES[init_king_mask]));
+		return IF_PIECE_CPATH_FREE;
+	};
+	
+	//cleared castling paths
+	const uint64_t IF_BL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_left_rook_mask);
+	const uint64_t IF_BR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_right_rook_mask);
+	const uint64_t IF_WL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_left_rook_mask);
+	const uint64_t IF_WR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_right_rook_mask);
+
+	//if neither the rooks nor the kings have thus far moved
+	uint64_t IF_BL_CPATH_ENABLED = IF_BL_CPATH_FREE & -(uint64_t)(1 - bl_rook_moved) & -(uint64_t)(1 - b_king_moved);
+	uint64_t IF_BR_CPATH_ENABLED = IF_BR_CPATH_FREE & -(uint64_t)(1 - br_rook_moved) & -(uint64_t)(1 - b_king_moved);
+	uint64_t IF_WL_CPATH_ENABLED = IF_WL_CPATH_FREE & -(uint64_t)(1 - wl_rook_moved) & -(uint64_t)(1 - w_king_moved);
+	uint64_t IF_WR_CPATH_ENABLED = IF_WR_CPATH_FREE & -(uint64_t)(1 - wr_rook_moved) & -(uint64_t)(1 - w_king_moved);
+
+	//if neither has thus far castled
+	IF_BL_CPATH_ENABLED &= -(uint64_t)(1 - b_castled);
+	IF_BR_CPATH_ENABLED &= -(uint64_t)(1 - b_castled);
+	IF_WL_CPATH_ENABLED &= -(uint64_t)(1 - w_castled);
+	IF_WR_CPATH_ENABLED &= -(uint64_t)(1 - w_castled);
+
+	//find whether any part of the path is being attacked by the enemy piece
+	//also find whether the king is under check
+	constexpr uint64_t BLACK_LEFT_KPATH  = 0x1c00000000000000;
+	constexpr uint64_t BLACK_RIGHT_KPATH = 0x7000000000000000;
+	constexpr uint64_t WHITE_LEFT_KPATH  = 0x1c;
+	constexpr uint64_t WHITE_RIGHT_KPATH = 0x70;
+
+
+
 	return 0ULL;
 }
