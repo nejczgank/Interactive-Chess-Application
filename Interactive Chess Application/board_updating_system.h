@@ -11,13 +11,14 @@
 #include "en_passant_state_component.h"
 #include "game_state_component.h"
 #include "castling_state_component.h"
+#include "castling_data.h"
 
 class BoardUpdatingSystem {
 public:
 	static uint64_t movementValidation(MovementData&, uint64_t);
 	static void updateBoards(GameStateContextComponent&, uint64_t);
 	static void reverseMovement(GameStateContextComponent&, uint64_t);
-	static CastlingStateComponent getCastlingState(CastlingStateComponent&);
+	static CastlingStateComponent getCastlingState(GameStateContextComponent&);
 private:
 	static void clearPickedPieceHelper(InitGameState::Board&, MovementData&);
 	static void clearOvertakenSquareHelper(InitGameState::Board&, MovementData&, PositionalEvalComponent&, uint64_t);

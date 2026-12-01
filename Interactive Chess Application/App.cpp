@@ -30,21 +30,16 @@ namespace App
 		NO_VALID_TURN = 0,
 		NO_VALID_PLACEMENT = 0ULL
 	};
-
-	enum Castling
-	{
-		not_moved = false
-	};
 }
 
 int main() {
 
 	//scoped enum declaration
 	using enum App::Labels;
-	using enum App::Castling;
 	using enum moveInfo::move;
 	using enum ExtractRayTypeInfo::ray_type;
 	using enum CheckResultFlagsInfo::eval_flags;
+	using enum CastlingData::Labels;
 
 	//Initialize game state
 	InitGameState init_board{};
@@ -69,7 +64,8 @@ int main() {
 	CastlingStateComponent track_castling_state
 	{
 		not_moved, not_moved, not_moved, not_moved, //rooks
-		not_moved, not_moved						//kings
+		not_moved, not_moved,						//kings
+		not_castled, not_castled
 	};
 
 	//Introduce Context Parameter Object
@@ -174,6 +170,9 @@ int main() {
 
 		//Update the board with new values
 		BoardUpdatingSystem::updateBoards(game_state_ctx, VALID_PIECE_PLACEMENT);
+
+		//Update castling state
+		BoardUpdatingSystem::getCastlingState(game_state_ctx);
 
 		//Update turn state
 		white_turn ^= 1;
