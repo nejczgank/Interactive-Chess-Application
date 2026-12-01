@@ -231,7 +231,8 @@ int EvalCheckAndMateSystem::isSquareAttacked(GameStateContextComponent& game_sta
 	bool is_attack_found = false;
 	
 	//check for diagonal attacks
-	const uint64_t IF_ENEMY_PRESENT = 0ULL-((BOARD.occupancy[movement_data.attacker_color] & (1ULL << PICKED_SQ_IDX)) > 0); //check if the picked square is occupied by the attacker
+	const uint64_t PICKED_SQ = (1ULL << PICKED_SQ_IDX);
+	const uint64_t IF_ENEMY_PRESENT = 0ULL-((BOARD.occupancy[movement_data.attacker_color] & PICKED_SQ) > 0); //check if the picked square is occupied by the attacker
 	const uint64_t VALID_PAWN_ATTACKS = MoveValidationSystem::findPawnAttacks(BOARD, movement_data);
 	const uint64_t ENEMY_PAWN_LOCATION = BOARD.pieces[getPieceIndex(pawn, movement_data.defender_color)];
 	const bool ATTACK_POSSIBLE = (IF_ENEMY_PRESENT & VALID_PAWN_ATTACKS & ENEMY_PAWN_LOCATION) > 0;

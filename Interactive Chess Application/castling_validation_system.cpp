@@ -98,7 +98,22 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	constexpr uint64_t WHITE_LEFT_KPATH  = 0x1c;
 	constexpr uint64_t WHITE_RIGHT_KPATH = 0x70;
 
+	const uint64_t IF_BLACK_LEFT_KPATH  = (BLACK_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0;
+	const uint64_t IF_BLACK_RIGHT_KPATH = (BLACK_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
+	const uint64_t IF_WHITE_LEFT_KPATH  = (WHITE_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0;
+	const uint64_t IF_WHITE_RIGHT_KPATH = (WHITE_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
 
+	uint64_t SEL_KPATH = (IF_BLACK_LEFT_KPATH  & BLACK_LEFT_KPATH)   |
+							   (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH) |
+						       (IF_WHITE_LEFT_KPATH  & WHITE_LEFT_KPATH)   |
+						       (IF_WHITE_RIGHT_KPATH & WHITE_RIGHT_KPATH);
+	while (SEL_KPATH)
+	{
+		uint64_t processed_sq = (0ULL - SEL_KPATH) & SEL_KPATH; //lsb
+		SEL_KPATH &= ~(processed_sq);
+
+
+	}
 
 	return 0ULL;
 }
