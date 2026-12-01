@@ -92,29 +92,6 @@ void BoardUpdatingSystem::updateBoards(GameStateContextComponent& game_state_ctx
 	//getCastlingState(game_state_ctx); //cannot stay here I think. because then it gets called when I simulate movements
 }
 
-CastlingStateComponent BoardUpdatingSystem::getCastlingState(GameStateContextComponent& game_state_ctx)
-{
-	using enum CastlingData::Labels;
-
-	auto& [black_left_rook_moved, black_right_rook_moved, white_left_rook_moved, white_right_rook_moved,
-		   black_king_moved, white_king_moved,
-		   black_castled, white_castled] 
-		  = game_state_ctx.track_castling_state;
-
-	auto& movement_data = game_state_ctx.movement_data;
-
-	const uint64_t BIT = (1ULL << movement_data.picked_square_idx);
-
-	black_left_rook_moved  |= ((BIT & init_black_left_rook_mask)  != 0ULL);
-	black_right_rook_moved |= ((BIT & init_black_right_rook_mask) != 0ULL);
-	white_left_rook_moved  |= ((BIT & init_white_left_rook_mask)  != 0ULL);
-	white_right_rook_moved |= ((BIT & init_white_right_rook_mask) != 0ULL);
-	black_king_moved	   |= ((BIT & init_black_king_mask)		  != 0ULL);
-	white_king_moved	   |= ((BIT & init_white_king_mask)		  != 0ULL);
-
-	return game_state_ctx.track_castling_state;
-}
-
 void BoardUpdatingSystem::clearOvertakenSquareHelper(InitGameState::Board& board, MovementData& movement_data, PositionalEvalComponent& pos_eval_data, const uint64_t VALID_PIECE_PLACEMENT)
 {
 	/*
@@ -383,7 +360,6 @@ void BoardUpdatingSystem::reverseMovement(GameStateContextComponent& game_state_
 		PositionalEvalSystem::materialCount(pos_eval_data, -own_material_count, -opposite_material_count);
 	}
 
-
 	// -------------------------------------------------------------------
 	// 3. RESTORE TRANSIENT STATE & TOTAL OCCUPANCY
 	// -------------------------------------------------------------------
@@ -393,4 +369,27 @@ void BoardUpdatingSystem::reverseMovement(GameStateContextComponent& game_state_
 
 	// Re-sync all occupancy bitboards
 	board.occupancy[all] = board.occupancy[white] | board.occupancy[black];
+}
+
+CastlingStateComponent BoardUpdatingSystem::getCastlingState(GameStateContextComponent& game_state_ctx)
+{
+	using enum CastlingData::Labels;
+
+	auto& [black_left_rook_moved, black_right_rook_moved, white_left_rook_moved, white_right_rook_moved,
+		black_king_moved, white_king_moved,
+		black_castled, white_castled]
+		= game_state_ctx.track_castling_state;
+
+	auto& movement_data = game_state_ctx.movement_data;
+
+	const uint64_t BIT = (1ULL << movement_data.picked_square_idx);
+
+	black_left_rook_moved  |= ((BIT & init_black_left_rook_mask)  != 0ULL);
+	black_right_rook_moved |= ((BIT & init_black_right_rook_mask) != 0ULL);
+	white_left_rook_moved  |= ((BIT & init_white_left_rook_mask)  != 0ULL);
+	white_right_rook_moved |= ((BIT & init_white_right_rook_mask) != 0ULL);
+	black_king_moved	   |= ((BIT & init_black_king_mask)		  != 0ULL);
+	white_king_moved	   |= ((BIT & init_white_king_mask)		  != 0ULL);
+
+	return game_state_ctx.track_castling_state;
 }
