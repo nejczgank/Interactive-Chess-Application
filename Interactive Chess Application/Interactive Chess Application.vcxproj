@@ -156,6 +156,7 @@
     <ClInclude Include="stalemate_data_component.h" />
     <ClInclude Include="trace_path_component.h" />
     <ClInclude Include="en_passant_state_component.h" />
+    <ClInclude Include="castling_state_component.h" />
     <ClInclude Include="which_player_info.h" />
     <ClInclude Include="ray_transposition_info.h" />
     <ClInclude Include="move_info.h" />

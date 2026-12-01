@@ -47,7 +47,7 @@ EvalCheckAndMateSystem::PickedPiecesComponent EvalCheckAndMateSystem::findPicked
 	const bool IS_CHECK	    = (check	 & eval_flags) != none;
 	const bool IS_CHECKMATE = (checkmate & eval_flags) != none;
 
-	auto& [BOARD, MOVEMENT_DATA, _1, _2] = GAME_STATE_CTX;
+	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = GAME_STATE_CTX;
 
 	const uint64_t ENEMY_KING_MASK = getPieceIndex(king, MOVEMENT_DATA.defender_color);
 	const int ENEMY_KING_SQ_IDX	   = std::countr_zero(BOARD.pieces[ENEMY_KING_MASK]) * IS_CHECK;
@@ -216,7 +216,7 @@ int EvalCheckAndMateSystem::isSquareAttacked(GameStateContextComponent& game_sta
 	using enum pieceInfo::piece;
 	using enum CheckOrCheckmateBlock::eval_flags;
 
-	auto& [BOARD, movement_data, _1, _2] = game_state_ctx;
+	auto& [BOARD, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//hold indicies and piece type state
 	const int HOLD_REAL_SQ_IDX	   = movement_data.picked_square_idx;
@@ -262,7 +262,7 @@ int EvalCheckAndMateSystem::isSquareAttacked(GameStateContextComponent& game_sta
 
 bool EvalCheckAndMateSystem::isAnyPieceAttacking(GameStateContextComponent& game_state_ctx, pieceInfo::piece piece, ExtractPathComponent& path_data, bool is_attack_found)
 {
-	auto& [board, movement_data, _1, _2] = game_state_ctx;
+	auto& [board, movement_data, _1, _2, _3] = game_state_ctx;
 
 	uint64_t valid_moves = MoveValidationSystem::validator(board, movement_data, path_data); //find where the attacker can move
 
@@ -282,7 +282,7 @@ bool EvalCheckAndMateSystem::evalBlockerEligibility(GameStateContextComponent& g
 	using enum ExtractRayTypeInfo::ray_type;
 	using enum EvalBoardStateEditInfo::eval_flags;
 
-	auto& [board, movement_data, _1, _2] = game_state_ctx;
+	auto& [board, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//put the attacker in position to attack the king
 	BoardUpdatingSystem::updateBoards(game_state_ctx, VALID_PIECE_PLACEMENT);
@@ -326,7 +326,7 @@ uint64_t EvalCheckAndMateSystem::findBlockers(GameStateContextComponent& game_st
 {
 	using enum pieceInfo::piece;
 	using enum ExtractRayTypeInfo::ray_type;
-	auto& [board, movement_data, _1, _2] = game_state_ctx;
+	auto& [board, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//adjust to new state/idx
 	setNewPickedSquareIdx(game_state_ctx, PROCESSED_SQ_IDX);
@@ -366,7 +366,7 @@ uint64_t EvalCheckAndMateSystem::findBlockers(GameStateContextComponent& game_st
 	}
 
 	//find king piece blockers
-	auto [_3, VALID_KING_MOVES] = MoveValidationSystem::kingMoves(movement_data);
+	auto [_4, VALID_KING_MOVES] = MoveValidationSystem::kingMoves(movement_data);
 	const uint64_t ENEMY_KING_LOCATIONS = board.pieces[getPieceIndex(king, movement_data.defender_color)];
 	unfiltered_blockers_mask |= (VALID_KING_MOVES & ENEMY_KING_LOCATIONS);
 
@@ -390,7 +390,7 @@ uint64_t inline EvalCheckAndMateSystem::calcAllyKingMask(const GameStateContextC
 {
 	using enum pieceInfo::piece;
 
-	auto& [BOARD, MOVEMENT_DATA, _1, _2] = GAME_STATE_CTX;
+	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = GAME_STATE_CTX;
 
 	const uint64_t IF_WHITE = -(MOVEMENT_DATA.attacker_color == 0);
 	const uint64_t IF_BLACK = -(MOVEMENT_DATA.attacker_color == 1);
@@ -408,7 +408,7 @@ bool EvalCheckAndMateSystem::processBlockers(GameStateContextComponent& game_sta
 	*/
 	using enum CheckTypeFlagsInfo::eval_flags;
 
-	auto& [board, movement_data, _1, _2] = game_state_ctx;
+	auto& [board, movement_data, _1, _2, _3] = game_state_ctx;
 	auto& [ALLY_KING_MASK, unfiltered_blockers_mask, PROCESSED_SQ_IDX, PROCESSED_SQ] = process_blockers_ctx;
 	
 	while (unfiltered_blockers_mask > 0ULL)
@@ -536,7 +536,7 @@ uint64_t EvalCheckAndMateSystem::getAttackerPath(GameStateContextComponent& game
 	using enum pieceInfo::piece;
 	using enum ExtractRayTypeInfo::ray_type;
 
-	auto& [board, movement_data, path_data, _] = game_state_ctx;
+	auto& [board, movement_data, path_data, _1, _2] = game_state_ctx;
 
 	//enact a hypothetical move
 	BoardUpdatingSystem::updateBoards(game_state_ctx, (1ULL << movement_data.placement_square_idx));
@@ -618,7 +618,7 @@ bool EvalCheckAndMateSystem::canKingMove(GameStateContextComponent& game_state_c
 	using enum CheckTypeFlagsInfo::eval_flags;
 	using enum CheckOrCheckmateBlock::eval_flags;
 
-	auto& [BOARD, movement_data, _1, _2] = game_state_ctx;
+	auto& [BOARD, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//hold previous state
 	HoldMovementDataComponent hold_movement_data =
@@ -695,7 +695,7 @@ EvalCheckAndMateSystem::KingMovementComponent EvalCheckAndMateSystem::findKingMo
 {
 	using enum ExtractRayTypeInfo::ray_type;
 
-	auto& [BOARD, movement_data, _1, _2] = game_state_ctx;
+	auto& [BOARD, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//enact current movement
 	BoardUpdatingSystem::updateBoards(game_state_ctx, (1ULL << movement_data.placement_square_idx));
@@ -727,7 +727,7 @@ EvalCheckAndMateSystem::KingMovementComponent EvalCheckAndMateSystem::findKingMo
 
 void EvalCheckAndMateSystem::kingMoveReversal(GameStateContextComponent& game_state_ctx, HoldMovementDataComponent& hold_movement_data)
 {
-	auto& [_1, movement_data, _2, _3] = game_state_ctx;
+	auto& [_1, movement_data, _2, _3, _4] = game_state_ctx;
 
 	//restore the exact state before the current player move was made
 	movement_data.placed_piece_type = -1; //set placed piece type to enable movement reversal
@@ -746,7 +746,7 @@ int EvalCheckAndMateSystem::calcPieceTypeInfo(GameStateContextComponent& game_st
 {
 	using enum occupancyInfo::occupancy;
 
-	auto& [BOARD, movement_data, _1, _2] = game_state_ctx;
+	auto& [BOARD, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//check if a piece exists at the placement square
 	const int IS_PIECE_PRESENT = (BOARD.occupancy[all] & processed_square) > 0;
