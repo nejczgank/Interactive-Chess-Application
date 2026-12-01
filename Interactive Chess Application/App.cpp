@@ -22,9 +22,18 @@
 #include "check_result_flags_info.h"
 #include "player_input_flags.h"
 
+namespace App
+{
+	enum Labels
+	{
+		NO_VALID_PLACEMENT = 0ULL
+	};
+}
+
 int main() {
 
 	//scoped enum declaration
+	using enum App::Labels;
 	using enum moveInfo::move;
 	using enum ExtractRayTypeInfo::ray_type;
 	using enum CheckResultFlagsInfo::eval_flags;
@@ -72,7 +81,7 @@ int main() {
 		Display::displayBoard(&board);
 
 		//Input validation
-		auto [picked_square_idx, placement_square_idx] = PlayerInput::moveHandling(); //obtain square indices
+		auto [picked_square_idx, placement_square_idx, is_castling] = PlayerInput::moveHandling(); //obtain square indices
 		
 		//Determine color of the picked and placed piece
 		GetMovementInfoSystem::basicInfo(board, movement_data, picked_square_idx, placement_square_idx);
@@ -91,19 +100,28 @@ int main() {
 		GetMovementInfoSystem::pickingInfo(board, movement_data);
 
 		//Validate legal moves for the picked piece
-		//TracePathComponent probe_path_data;
 		ExtractPathComponent probe_path_data{ {}, attack_ray };
-		const uint64_t VALID_MOVES = MoveValidationSystem::validator(board, movement_data, probe_path_data);
 
-		//Look if there are any legal moves, to enforce correctness
-		VALID_PIECE_PLACEMENT = BoardUpdatingSystem::movementValidation(movement_data, VALID_MOVES);
+		if (!is_castling)
+		{
+			//Obtain a mask of possible legal moves
+			const uint64_t VALID_MOVES = MoveValidationSystem::validator(board, movement_data, probe_path_data);
 
-		constexpr uint64_t NO_VALID_PLACEMENT = 0ULL;
-		if (VALID_PIECE_PLACEMENT == NO_VALID_PLACEMENT)
+			//Look if there are any legal moves, to enforce correctness
+			VALID_PIECE_PLACEMENT = BoardUpdatingSystem::movementValidation(movement_data, VALID_MOVES);
+		}
+		else if (is_castling)
+		{
+
+		}
+
+		if (VALID_PIECE_PLACEMENT == NO_VALID_PLACEMENT &&
+			!is_castling)
 		{
 			PlayerInput::outOfScope();
 			continue;
 		}
+		else if (is_castling) //we'll see how this gets implemented
 
 		//Obtain movement data for the placed piece
 		GetMovementInfoSystem::placementInfo(board, movement_data);

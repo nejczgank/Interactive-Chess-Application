@@ -16,14 +16,22 @@ public:
 		bool is_valid{};
 		std::string picked_square{};
 		std::string placement_square{};
+		bool is_castling{};
 	};
 
-	static std::tuple<int, int> moveHandling();
+	struct ValidatedDataComponent
+	{
+		int picked_square_idx{};
+		int placement_square_idx{};
+		bool is_castling{};
+	};
+
+	static ValidatedDataComponent moveHandling();
 	static void outOfScope();
 	static bool turnValidation(InitGameState::Board&, MovementData&, bool, bool);
 	static void invalidPick();
 private:
-	static std::tuple<std::string, std::string> getInput();
+	static ValidationComponent getInput();
 	static ValidationComponent validateInput(std::string&);
 	static bool validateBounds(std::string&, std::string&, std::string&, PlayerInputFlags::ValidationSquare);
 	static int convertToSquareIndex(std::string& square);
