@@ -21,6 +21,7 @@
 #include "eval_board_state_edit_info.h"
 #include "check_result_flags_info.h"
 #include "player_input_flags.h"
+#include "castling_state_component.h"
 
 namespace App
 {
@@ -28,12 +29,18 @@ namespace App
 	{
 		NO_VALID_PLACEMENT = 0ULL
 	};
+
+	enum Castling
+	{
+		not_moved = false
+	};
 }
 
 int main() {
 
 	//scoped enum declaration
 	using enum App::Labels;
+	using enum App::Castling;
 	using enum moveInfo::move;
 	using enum ExtractRayTypeInfo::ray_type;
 	using enum CheckResultFlagsInfo::eval_flags;
@@ -74,6 +81,13 @@ int main() {
 	std::string winner{};
 	int eval_check{};
 	int prev_check{};
+
+	//Initialize castling tracking data
+	CastlingStateComponent track_castling_state
+	{
+		not_moved, not_moved, not_moved, not_moved, //rooks
+		not_moved, not_moved						//kings
+	};
 
 	while (true) {
 		//---------------//---------------//--------------- PREPERATION ---------------//---------------//---------------//---------------

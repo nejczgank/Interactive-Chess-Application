@@ -126,6 +126,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="board_updating_system.cpp" />
+    <ClCompile Include="castling_validation_system.cpp" />
     <ClCompile Include="display.cpp" />
     <ClCompile Include="movement_data_system.cpp" />
     <ClCompile Include="init_game_state.cpp" />
