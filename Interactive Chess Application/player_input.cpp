@@ -2,19 +2,19 @@
 
 using enum PlayerInputFlags::Label;
 
- std::tuple<int, int> PlayerInput::moveHandling() {
+PlayerInput::ValidatedDataComponent PlayerInput::moveHandling() {
 
-	auto [picked_square, placement_square] = getInput();
+	auto [_1, picked_square, placement_square, is_castling] = getInput();
 	
-	return { convertToSquareIndex(picked_square), convertToSquareIndex(placement_square) };
- }
+	return { convertToSquareIndex(picked_square), convertToSquareIndex(placement_square), is_castling };
+}
 
  void PlayerInput::outOfScope() {
 	 std::cout << "invalid move. placement outside of scope. Try again\n";
 	 return;
  }
 
-std::tuple<std::string, std::string> PlayerInput::getInput() {
+PlayerInput::ValidationComponent PlayerInput::getInput() {
 	
 	std::string format{};
 	ValidationComponent result{};
@@ -27,7 +27,7 @@ std::tuple<std::string, std::string> PlayerInput::getInput() {
 
 	} while (!result.is_valid);
 
-	return { result.picked_square, result.placement_square };
+	return { result.is_valid, result.picked_square, result.placement_square, result.is_castling };
 }
 
 PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format) {
@@ -36,11 +36,12 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 
 	std::string picked_square{};
 	std::string placement_square{};
+	bool is_castling = 0;
 
 	//redo input if the entry is empty
 	if (format.empty()) {
 		std::cout << "invalid format. Piece movement must be inserted. Try again\n";
-		return {false, picked_square, placement_square};
+		return {false, picked_square, placement_square, is_castling};
 	}
 	
 	//redo input if the entry isn't 5 or 6 characters long
@@ -48,13 +49,13 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 		(format.length() != (MAX_FORMAT_LENGTH + CASTLING_CHAR_LEN)))
 	{
 		std::cout << "invalid format. Cannot exceed valid character length. Try again\n";
-		return { false, picked_square, placement_square };
+		return { false, picked_square, placement_square, is_castling};
 	}
 
 	//redo if a separation mdash is missing
 	if (format[MDASH_IDX] != '-') {
 		std::cout << "invalid format. Mdash required to separate picked and placed squares. Try again\n";
-		return { false, picked_square, placement_square };
+		return { false, picked_square, placement_square, is_castling };
 	}
 
 	//find first two numbers from the obtained format
@@ -63,7 +64,7 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 	//check whether the first square selection has valid bounds. otherwise redo
 	if (!validateBounds(format, picked_square, placement_square, picked)) {
 		std::cout << "invalid format. Square out of bounds. Try again\n";
-		return { false, picked_square, placement_square };
+		return { false, picked_square, placement_square, is_castling };
 	}
 
 	placement_square = format.substr(3, 2);
@@ -73,7 +74,7 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 		format.length() == MAX_FORMAT_LENGTH)
 	{
 		std::cout << "invalid format. Square out of bounds. Try again\n";
-		return { false, picked_square, placement_square };
+		return { false, picked_square, placement_square, is_castling };
 	}
 
 	//EXTRA CASTLING VALIDATION
@@ -87,7 +88,7 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 		!validateBounds(format, picked_square, adjusted_placement_square, placed))
 	{
 		std::cout << "invalid format. Castling squares out of bounds. Try again\n";
-		return { false, picked_square, adjusted_placement_square };
+		return { false, picked_square, adjusted_placement_square, is_castling };
 	}
 
 	//return adjusted placement square if castling was valid
@@ -95,7 +96,7 @@ PlayerInput::ValidationComponent PlayerInput::validateInput(std::string &format)
 		format.length() == (MAX_FORMAT_LENGTH + CASTLING_CHAR_LEN) &&
 		validateBounds(format, picked_square, adjusted_placement_square, placed))
 	{
-		return { true, picked_square, adjusted_placement_square };
+		return { true, picked_square, adjusted_placement_square, is_castling=true};
 	}
 
 	//return valid data for a regular move occurance
