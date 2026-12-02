@@ -61,17 +61,19 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	constexpr int _all = all;
 
 	//check whether the path between is clear and contains a king and a rook at the ends
-	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask, uint64_t cpath)
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask, uint64_t cpath)
 	{
 		constexpr int color = 0;
 		constexpr int init_king_mask = 1;
 		constexpr int all = 2;
 
-		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[*COMMON_COLOR_PIECES[color]]) |
-						(*COMMON_COLOR_PIECES[init_king_mask]					 & BOARD.occupancy[*COMMON_COLOR_PIECES[color]]) | //dude you cannot look for general occupancy. you need to specify the exact piece type
-						(~(init_rook_mask | *COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]); //dude you cannot do occupancy all. that negates the whole board. u need the percise cpath
+		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) |
+						((*COMMON_COLOR_PIECES)[init_king_mask]					 & BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) | //dude you cannot look for general occupancy. you need to specify the exact piece type. unless if I choose to do this later
+						//&(~(init_rook_mask | *COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]); //dude you cannot do occupancy all. that negates the whole board. u need the percise cpath
+						((~(init_rook_mask | (*COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]);
 
-		const uint64_t IF_PIECE_CPATH_FREE = 0ULL-(uint64_t)(PATH == (init_rook_mask + *COMMON_COLOR_PIECES[init_king_mask]));
+		const uint64_t ROOK_KING_SUM = (*COMMON_COLOR_PIECES)[init_king_mask] + init_rook_mask;
+		const uint64_t IF_PIECE_CPATH_FREE = 0ULL - (uint64_t)(PATH == ROOK_KING_SUM);//(init_rook_mask + *COMMON_COLOR_PIECES[init_king_mask]));
 		return IF_PIECE_CPATH_FREE;
 	};
 	
@@ -100,10 +102,10 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	constexpr uint64_t WHITE_LEFT_KPATH  = 0x1c;
 	constexpr uint64_t WHITE_RIGHT_KPATH = 0x70;
 
-	const uint64_t IF_BLACK_LEFT_KPATH  = (BLACK_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0;
-	const uint64_t IF_BLACK_RIGHT_KPATH = (BLACK_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
-	const uint64_t IF_WHITE_LEFT_KPATH  = (WHITE_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0;
-	const uint64_t IF_WHITE_RIGHT_KPATH = (WHITE_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
+	const uint64_t IF_BLACK_LEFT_KPATH  = 0ULL-((BLACK_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t IF_BLACK_RIGHT_KPATH = 0ULL-((BLACK_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t IF_WHITE_LEFT_KPATH  = 0ULL-((WHITE_LEFT_KPATH  & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t IF_WHITE_RIGHT_KPATH = 0ULL-((WHITE_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0);
 
 	uint64_t SEL_KPATH = (IF_BLACK_LEFT_KPATH  & BLACK_LEFT_KPATH)   |
 						 (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH)  |
@@ -122,10 +124,10 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 		is_check |= EvalCheckAndMateSystem::isSquareAttacked(game_state_ctx, std::countr_zero(processed_sq), sim_path_data, check);
 	}
 
-	uint64_t SEL_CPATH_ENABLED = (IF_BL_CPATH_ENABLED & PLACEMENT_BIT_MASK) |
-								 (IF_BR_CPATH_ENABLED & PLACEMENT_BIT_MASK) | 
-								 (IF_WL_CPATH_ENABLED & PLACEMENT_BIT_MASK) |
-								 (IF_WR_CPATH_ENABLED & PLACEMENT_BIT_MASK); 
+	uint64_t SEL_CPATH_ENABLED = 0ULL-((IF_BL_CPATH_ENABLED & PLACEMENT_BIT_MASK) > 0) |
+								 0ULL-((IF_BR_CPATH_ENABLED & PLACEMENT_BIT_MASK) > 0) | 
+								 0ULL-((IF_WL_CPATH_ENABLED & PLACEMENT_BIT_MASK) > 0) |
+								 0ULL-((IF_WR_CPATH_ENABLED & PLACEMENT_BIT_MASK) > 0); 
 
 	CastlingMoveData result{};
 
