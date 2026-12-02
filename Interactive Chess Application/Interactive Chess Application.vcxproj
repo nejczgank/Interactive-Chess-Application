@@ -140,6 +140,7 @@
     <ClInclude Include="attack_eval_flags_info.h" />
     <ClInclude Include="board_updating_system.h" />
     <ClInclude Include="castling_data.h" />
+    <ClInclude Include="castling_data_component.h" />
     <ClInclude Include="castling_validation_system.h" />
     <ClInclude Include="check_or_checkmate_block.h" />
     <ClInclude Include="check_result_flags_info.h" />
@@ -157,7 +158,6 @@
     <ClInclude Include="stalemate_data_component.h" />
     <ClInclude Include="trace_path_component.h" />
     <ClInclude Include="en_passant_state_component.h" />
-    <ClInclude Include="castling_state_component.h" />
     <ClInclude Include="which_player_info.h" />
     <ClInclude Include="ray_transposition_info.h" />
     <ClInclude Include="move_info.h" />

@@ -7,15 +7,16 @@
 #include "check_or_checkmate_block.h"
 #include "eval_check_and_mate_system.h"
 #include "extract_ray_type_info.h"
+#include "castling_data_component.h"
 
 class CastlingValidation
 {
 public:
-	struct CastlingMoveData
+	/*struct CastlingMoveData
 	{
 		uint64_t king_placement{};
 		bool rook_direction{};
-	};
-	static CastlingMoveData validator(GameStateContextComponent&);
+	};*/
+	static CastlingMoveData castlingValidator(GameStateContextComponent&);
 private:
 };

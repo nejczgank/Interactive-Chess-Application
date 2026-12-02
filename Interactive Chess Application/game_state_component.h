@@ -3,7 +3,7 @@
 #include "movement_data_component.h"
 #include "positional_eval_component.h"
 #include "en_passant_state_component.h"
-#include "castling_state_component.h"
+#include "castling_data_component.h"
 
 struct GameStateContextComponent
 {

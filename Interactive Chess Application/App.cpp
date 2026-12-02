@@ -21,8 +21,8 @@
 #include "eval_board_state_edit_info.h"
 #include "check_result_flags_info.h"
 #include "player_input_flags.h"
-#include "castling_state_component.h"
 #include "castling_data_component.h"
+#include "castling_validation_system.h"
 
 namespace App
 {
@@ -73,7 +73,13 @@ int main() {
 	};
 
 	//Initialize castling movement data
-	
+	CastlingMoveData castling_move_data{};
+
+	//Initialize castling context
+	/*CastlingDataContext castling_ctx
+	{
+
+	}*/
 
 	//Introduce Context Parameter Object
 	GameStateContextComponent game_state_ctx{
@@ -130,16 +136,24 @@ int main() {
 		else if (is_castling)
 		{
 			//obtain a mask of where you should castle to
-			
+			castling_move_data = CastlingValidation::castlingValidator(game_state_ctx);
 		}
 
+		//early exit whether there are no valid ordinary moves
 		if (valid_piece_placement == NO_VALID_PLACEMENT &&
 			!is_castling)
 		{
 			PlayerInput::outOfScope();
 			continue;
 		}
-		else if (is_castling) //we'll see how this gets implemented
+		//early exit whether the specified castling move cannot be executed
+		else if (
+			castling_move_data.king_placement == NO_VALID_PLACEMENT &&
+			is_castling)
+		{
+			PlayerInput::outOfScope();
+			continue;
+		}
 
 		//Obtain movement data for the placed piece
 		GetMovementInfoSystem::placementInfo(board, movement_data);
@@ -171,8 +185,6 @@ int main() {
 			return 0;
 		};
 		std::cout << eval_check << '\n';
-
-		//castling
 
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 

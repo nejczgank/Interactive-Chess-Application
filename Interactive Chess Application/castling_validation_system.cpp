@@ -1,6 +1,6 @@
 #include "castling_validation_system.h"
 
-CastlingValidation::CastlingMoveData CastlingValidation::validator(GameStateContextComponent& game_state_ctx)
+CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent& game_state_ctx)
 {
 	using enum CastlingData::Labels;
 	using enum occupancyInfo::occupancy;
@@ -57,29 +57,29 @@ CastlingValidation::CastlingMoveData CastlingValidation::validator(GameStateCont
 		{black, init_black_king_mask}
 	};
 
-	const uint64_t* COMMON_COLOR_PIECES = COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
+	const uint64_t (*COMMON_COLOR_PIECES)[2] = &COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
 	constexpr int _all = all;
 
 	//check whether the path between is clear and contains a king and a rook at the ends
-	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask)
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask, uint64_t cpath)
 	{
 		constexpr int color = 0;
 		constexpr int init_king_mask = 1;
 		constexpr int all = 2;
 
-		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[COMMON_COLOR_PIECES[color]]) |
-						(COMMON_COLOR_PIECES[init_king_mask]					 & BOARD.occupancy[COMMON_COLOR_PIECES[color]]) |
-						(~(init_rook_mask | COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]);
+		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[*COMMON_COLOR_PIECES[color]]) |
+						(*COMMON_COLOR_PIECES[init_king_mask]					 & BOARD.occupancy[*COMMON_COLOR_PIECES[color]]) | //dude you cannot look for general occupancy. you need to specify the exact piece type
+						(~(init_rook_mask | *COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]); //dude you cannot do occupancy all. that negates the whole board. u need the percise cpath
 
-		const uint64_t IF_PIECE_CPATH_FREE = 0ULL-(uint64_t)(PATH == (init_rook_mask + COMMON_COLOR_PIECES[init_king_mask]));
+		const uint64_t IF_PIECE_CPATH_FREE = 0ULL-(uint64_t)(PATH == (init_rook_mask + *COMMON_COLOR_PIECES[init_king_mask]));
 		return IF_PIECE_CPATH_FREE;
 	};
 	
 	//cleared castling paths
-	const uint64_t IF_BL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_left_rook_mask);
-	const uint64_t IF_BR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_right_rook_mask);
-	const uint64_t IF_WL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_left_rook_mask);
-	const uint64_t IF_WR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_right_rook_mask);
+	const uint64_t IF_BL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_left_rook_mask,  BLACK_LEFT_CPATH);
+	const uint64_t IF_BR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_right_rook_mask, BLACK_RIGHT_CPATH);
+	const uint64_t IF_WL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_left_rook_mask,  WHITE_LEFT_CPATH);
+	const uint64_t IF_WR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_white_right_rook_mask, WHITE_RIGHT_CPATH);
 
 	//if neither the rooks nor the kings have thus far moved
 	uint64_t IF_BL_CPATH_ENABLED = IF_BL_CPATH_FREE & 0ULL-(uint64_t)(1 - bl_rook_moved) & 0ULL-(uint64_t)(1 - b_king_moved);
