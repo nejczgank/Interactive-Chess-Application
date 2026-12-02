@@ -60,15 +60,23 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	const uint64_t (*COMMON_COLOR_PIECES)[2] = &COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
 	constexpr int _all = all;
 
+	const uint64_t COLOR_SEL_ROOKS =
+		(BOARD.pieces[white_rook] & 0ULL - (1 - color)) |
+		(BOARD.pieces[black_rook] & 0ULL - (color));
+
+	const uint64_t COLOR_SEL_KING =
+		(BOARD.pieces[white_king] & 0ULL - (1 - color)) |
+		(BOARD.pieces[black_king] & 0ULL - (color));
+
 	//check whether the path between is clear and contains a king and a rook at the ends
-	const auto IF_PIECE_CPATH_FREE = [&BOARD, COMMON_COLOR_PIECES, &_all](uint64_t init_rook_mask, uint64_t cpath)
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, COMMON_COLOR_PIECES, &_all, &COLOR_SEL_ROOKS, &COLOR_SEL_KING](uint64_t init_rook_mask, uint64_t cpath)
 	{
 		constexpr int color = 0;
 		constexpr int init_king_mask = 1;
 		constexpr int all = 2;
 
-		uint64_t PATH = (init_rook_mask											 & BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) |
-						((*COMMON_COLOR_PIECES)[init_king_mask]					 & BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) | //dude you cannot look for general occupancy. you need to specify the exact piece type. unless if I choose to do this later
+		uint64_t PATH = (init_rook_mask											 & COLOR_SEL_ROOKS) | //BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) & COLOR_SEL_ROOKS |
+						((*COMMON_COLOR_PIECES)[init_king_mask]					 & COLOR_SEL_KING)  |//BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) & COLOR_SEL_ROOKS | //dude you cannot look for general occupancy. you need to specify the exact piece type. unless if I choose to do this later
 						//&(~(init_rook_mask | *COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]); //dude you cannot do occupancy all. that negates the whole board. u need the percise cpath
 						((~(init_rook_mask | (*COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]);
 
@@ -76,7 +84,7 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 		const uint64_t IF_PIECE_CPATH_FREE = 0ULL - (uint64_t)(PATH == ROOK_KING_SUM);//(init_rook_mask + *COMMON_COLOR_PIECES[init_king_mask]));
 		return IF_PIECE_CPATH_FREE;
 	};
-	
+
 	//cleared castling paths
 	const uint64_t IF_BL_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_left_rook_mask,  BLACK_LEFT_CPATH);
 	const uint64_t IF_BR_CPATH_FREE = IF_PIECE_CPATH_FREE((uint64_t)init_black_right_rook_mask, BLACK_RIGHT_CPATH);
