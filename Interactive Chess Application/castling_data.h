@@ -12,6 +12,8 @@ namespace CastlingData
 		not_moved = false,
 		moved = true,
 		not_castled = false,
-		castled = true
+		castled = true,
+		left = true,
+		right = false
 	};
 }

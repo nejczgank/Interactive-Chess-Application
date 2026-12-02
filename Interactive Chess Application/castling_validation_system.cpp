@@ -1,6 +1,6 @@
 #include "castling_validation_system.h"
 
-uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx)
+CastlingValidation::CastlingMoveData CastlingValidation::validator(GameStateContextComponent& game_state_ctx)
 {
 	using enum CastlingData::Labels;
 	using enum occupancyInfo::occupancy;
@@ -32,7 +32,7 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 
 	if ((PICKED_BIT_MASK & BOARD.pieces[king_color]) == 0ULL) //picked position
 	{
-		return 0ULL;
+		return {0Ull,{}};
 	}
 
 	constexpr uint64_t W_CASTLE_POS = W_LEFT_CASTLE_POS | W_RIGHT_CASTLE_POS;
@@ -43,7 +43,7 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 
 	if ((PLACEMENT_BIT_MASK & color_castle_pos) == 0ULL) //placed position
 	{
-		return 0ULL;
+		return {0Ull,{}};
 	}
 
 	//checking castling path clearance
@@ -106,7 +106,7 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 	const uint64_t IF_WHITE_RIGHT_KPATH = (WHITE_RIGHT_KPATH & PLACEMENT_BIT_MASK) > 0;
 
 	uint64_t SEL_KPATH = (IF_BLACK_LEFT_KPATH  & BLACK_LEFT_KPATH)   |
-						 (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH) |
+						 (IF_BLACK_RIGHT_KPATH & BLACK_RIGHT_KPATH)  |
 						 (IF_WHITE_LEFT_KPATH  & WHITE_LEFT_KPATH)   |
 						 (IF_WHITE_RIGHT_KPATH & WHITE_RIGHT_KPATH);
 	
@@ -127,10 +127,18 @@ uint64_t CastlingValidation::validator(GameStateContextComponent& game_state_ctx
 								 (IF_WL_CPATH_ENABLED & PLACEMENT_BIT_MASK) |
 								 (IF_WR_CPATH_ENABLED & PLACEMENT_BIT_MASK); 
 
-	const uint64_t VALID_MOVES =
+	CastlingMoveData result{};
+
+	//king placement
+	result.king_placement =
 		0ULL-(uint64_t)(1 - is_check) & //if king or path not in check
 		SEL_CPATH_ENABLED &				//if checkmate not used and path clear
 		PLACEMENT_BIT_MASK;				//placement mask for the king at a designated spot where castled kings go
 
-	return VALID_MOVES;
+	//rook placement relative to king
+	result.rook_direction =
+		(right & (IF_BL_CPATH_ENABLED | IF_WL_CPATH_ENABLED)) |
+		(left  & (IF_BR_CPATH_ENABLED | IF_WR_CPATH_ENABLED));
+
+	return result;
 }
