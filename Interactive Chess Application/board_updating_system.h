@@ -10,7 +10,7 @@
 #include "piece_info.h"
 #include "en_passant_state_component.h"
 #include "game_state_component.h"
-#include "castling_state_component.h"
+#include "castling_data_component.h"
 #include "castling_data.h"
 
 class BoardUpdatingSystem {

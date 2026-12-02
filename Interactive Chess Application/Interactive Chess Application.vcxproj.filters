@@ -57,6 +57,9 @@
     <ClCompile Include="eval_check_and_mate_system.cpp">
       <Filter>Source Files\MoveValidationSystems</Filter>
     </ClCompile>
+    <ClCompile Include="castling_validation_system.cpp">
+      <Filter>Source Files\MoveValidationSystems</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="player_input.h">
@@ -151,6 +154,18 @@
     </ClInclude>
     <ClInclude Include="check_result_flags_info.h">
       <Filter>Header Files\Namespaces</Filter>
+    </ClInclude>
+    <ClInclude Include="player_input_flags.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="castling_data_component.h">
+      <Filter>Header Files\MoveValidationComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="castling_data.h">
+      <Filter>Header Files\Namespaces</Filter>
+    </ClInclude>
+    <ClInclude Include="castling_validation_system.h">
+      <Filter>Header Files\MoveValidationSystems</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
