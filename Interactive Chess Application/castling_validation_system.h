@@ -11,6 +11,11 @@
 class CastlingValidation
 {
 public:
-	static uint64_t validator(GameStateContextComponent&);
+	struct CastlingMoveData
+	{
+		uint64_t king_placement{};
+		bool rook_direction{};
+	};
+	static CastlingMoveData validator(GameStateContextComponent&);
 private:
 };

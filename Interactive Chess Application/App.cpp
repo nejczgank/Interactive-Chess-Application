@@ -22,6 +22,7 @@
 #include "check_result_flags_info.h"
 #include "player_input_flags.h"
 #include "castling_state_component.h"
+#include "castling_data_component.h"
 
 namespace App
 {
@@ -57,8 +58,11 @@ int main() {
 	//Initialize stalemate data
 	StalemateDataComponent stalemate_data{};
 
+	//Initialize all possible valid moves a piece can take
+	uint64_t valid_moves{};
+
 	//Initialize validated placement bit information
-	uint64_t VALID_PIECE_PLACEMENT{};
+	uint64_t valid_piece_placement{};
 
 	//Initialize castling tracking data
 	CastlingStateComponent track_castling_state
@@ -67,6 +71,9 @@ int main() {
 		not_moved, not_moved,						//kings
 		not_castled, not_castled
 	};
+
+	//Initialize castling movement data
+	
 
 	//Introduce Context Parameter Object
 	GameStateContextComponent game_state_ctx{
@@ -115,17 +122,18 @@ int main() {
 		if (!is_castling)
 		{
 			//Obtain a mask of possible legal moves
-			const uint64_t VALID_MOVES = MoveValidationSystem::validator(board, movement_data, probe_path_data);
+			valid_moves = MoveValidationSystem::validator(board, movement_data, probe_path_data);
 
 			//Look if there are any legal moves, to enforce correctness
-			VALID_PIECE_PLACEMENT = BoardUpdatingSystem::movementValidation(movement_data, VALID_MOVES);
+			valid_piece_placement = BoardUpdatingSystem::movementValidation(movement_data, valid_moves);
 		}
 		else if (is_castling)
 		{
-
+			//obtain a mask of where you should castle to
+			
 		}
 
-		if (VALID_PIECE_PLACEMENT == NO_VALID_PLACEMENT &&
+		if (valid_piece_placement == NO_VALID_PLACEMENT &&
 			!is_castling)
 		{
 			PlayerInput::outOfScope();
@@ -139,7 +147,7 @@ int main() {
 		//---------------//---------------//--------------- CHECK VALIDATION / GAME ENDING CONDITION ---------------//---------------//---------------//---------------
 		
 		//obtain an evaluation regarding checks or checkmates
-		eval_check = EvalCheckAndMateSystem::checkmateHandler(game_state_ctx, VALID_PIECE_PLACEMENT);
+		eval_check = EvalCheckAndMateSystem::checkmateHandler(game_state_ctx, valid_piece_placement);
 
 		//determine check and update state of the game
 		switch (eval_check)
@@ -156,7 +164,7 @@ int main() {
 			std::cout << "Check\n";
 			break;
 		case checkmate:
-			BoardUpdatingSystem::updateBoards(game_state_ctx, VALID_PIECE_PLACEMENT);
+			BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
 			Display::displayBoard(&board);
 			winner = movement_data.attacker_color == 0 ? "White" : "Black";
 			std::cout << "Checkmate " << winner << " wins!\n\n\n";
@@ -169,7 +177,7 @@ int main() {
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
 		//Update the board with new values
-		BoardUpdatingSystem::updateBoards(game_state_ctx, VALID_PIECE_PLACEMENT);
+		BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
 
 		//Update castling state
 		BoardUpdatingSystem::getCastlingState(game_state_ctx);
