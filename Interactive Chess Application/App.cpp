@@ -206,3 +206,9 @@ int main() {
 	std::cin.ignore();
 	return 0;
 }
+
+//tomorrow:
+//test whether check works under castling
+//test whether blocking and other conditions work also
+//pass that state to move and be done with castling
+//complete stalemates
