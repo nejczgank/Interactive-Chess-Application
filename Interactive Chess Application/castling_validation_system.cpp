@@ -69,19 +69,18 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 		(BOARD.pieces[black_king] & 0ULL - (color));
 
 	//check whether the path between is clear and contains a king and a rook at the ends
-	const auto IF_PIECE_CPATH_FREE = [&BOARD, COMMON_COLOR_PIECES, &_all, &COLOR_SEL_ROOKS, &COLOR_SEL_KING](uint64_t init_rook_mask, uint64_t cpath)
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all, &COLOR_SEL_ROOKS, &COLOR_SEL_KING](uint64_t init_rook_mask, uint64_t cpath)
 	{
 		constexpr int color = 0;
 		constexpr int init_king_mask = 1;
 		constexpr int all = 2;
 
-		uint64_t PATH = (init_rook_mask											 & COLOR_SEL_ROOKS) | //BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) & COLOR_SEL_ROOKS |
-						((*COMMON_COLOR_PIECES)[init_king_mask]					 & COLOR_SEL_KING)  |//BOARD.occupancy[(*COMMON_COLOR_PIECES)[color]]) & COLOR_SEL_ROOKS | //dude you cannot look for general occupancy. you need to specify the exact piece type. unless if I choose to do this later
-						//&(~(init_rook_mask | *COMMON_COLOR_PIECES[init_king_mask]) & BOARD.occupancy[_all]); //dude you cannot do occupancy all. that negates the whole board. u need the percise cpath
-						((~(init_rook_mask | (*COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]);
+		uint64_t PATH = (init_rook_mask											 & COLOR_SEL_ROOKS) | // exact color rook on the path
+						((*COMMON_COLOR_PIECES)[init_king_mask]					 & COLOR_SEL_KING)  | // exact color king on the path
+						((~(init_rook_mask | (*COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]); // in between path free of all pieces
 
-		const uint64_t ROOK_KING_SUM = (*COMMON_COLOR_PIECES)[init_king_mask] + init_rook_mask;
-		const uint64_t IF_PIECE_CPATH_FREE = 0ULL - (uint64_t)(PATH == ROOK_KING_SUM);//(init_rook_mask + *COMMON_COLOR_PIECES[init_king_mask]));
+		const uint64_t ROOK_KING_SUM = (*COMMON_COLOR_PIECES)[init_king_mask] + init_rook_mask; // sum of values for the king and the rook
+		const uint64_t IF_PIECE_CPATH_FREE = 0ULL - (uint64_t)(PATH == ROOK_KING_SUM); // matching the sum to the sum of all potential pieces on the path
 		return IF_PIECE_CPATH_FREE;
 	};
 
