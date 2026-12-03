@@ -21,8 +21,8 @@ struct CastlingMoveData
 	bool rook_direction{};
 };
 
-//struct CastlingDataContext
-//{
-//	CastlingStateComponent& castling_state_data;
-//	CastlingMoveData& castling_move_data;
-//};
+struct CastlingDataContext
+{
+	CastlingStateComponent& castling_state_data;
+	CastlingMoveData& castling_move_data;
+};

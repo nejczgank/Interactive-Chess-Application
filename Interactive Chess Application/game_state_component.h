@@ -11,5 +11,6 @@ struct GameStateContextComponent
 	MovementData& movement_data;
 	PositionalEvalComponent& pos_eval_data; // intended for ai evaluation
 	EnPassantStateComponent& en_passant_data;
-	CastlingStateComponent& track_castling_state;
+	//CastlingStateComponent& track_castling_state;
+	CastlingDataContext& castling_data_ctx;
 };

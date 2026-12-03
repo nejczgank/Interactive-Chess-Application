@@ -76,10 +76,11 @@ int main() {
 	CastlingMoveData castling_move_data{};
 
 	//Initialize castling context
-	/*CastlingDataContext castling_ctx
+	CastlingDataContext castling_ctx
 	{
-
-	}*/
+		track_castling_state,
+		castling_move_data
+	};
 
 	//Introduce Context Parameter Object
 	GameStateContextComponent game_state_ctx{
@@ -87,7 +88,7 @@ int main() {
 		movement_data,
 		pos_eval_data,
 		en_passant_data,
-		track_castling_state
+		castling_ctx
 	};
 
 	//Initialize player turn state

@@ -11,7 +11,7 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	auto& [bl_rook_moved, br_rook_moved, wl_rook_moved, wr_rook_moved,
 		   b_king_moved, w_king_moved,
 		   b_castled_left, b_castled_right, w_castled_left, w_castled_right] 
-		   = game_state_ctx.track_castling_state;
+		   = game_state_ctx.castling_data_ctx.castling_state_data;
 
 	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = game_state_ctx;
 
