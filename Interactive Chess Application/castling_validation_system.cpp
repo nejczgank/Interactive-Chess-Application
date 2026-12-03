@@ -128,7 +128,7 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 		uint64_t processed_sq = (0ULL - SEL_KPATH) & SEL_KPATH; //lsb
 		SEL_KPATH &= ~(processed_sq);
 
-		is_check |= EvalCheckAndMateSystem::isSquareAttacked(game_state_ctx, std::countr_zero(processed_sq), sim_path_data, check);
+		is_check |= EvalCheckAndMateSystem::isCastlingSquareAttacked(game_state_ctx, std::countr_zero(processed_sq), sim_path_data, check);
 	}
 
 	uint64_t SEL_CPATH_ENABLED = 0ULL-((IF_BL_CPATH_ENABLED & PLACEMENT_BIT_MASK) > 0) |
