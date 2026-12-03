@@ -22,7 +22,12 @@ void BoardUpdatingSystem::updateBoards(GameStateContextComponent& game_state_ctx
 	*   en-passant occurred
 	*/
 
-	auto& [board, movement_data, pos_eval_data, en_passant_data, track_castling_state] = game_state_ctx;
+	auto& [board, movement_data, pos_eval_data, en_passant_data, castling_data_ctx] = game_state_ctx;
+
+	if ()
+	{
+
+	}
 
 	//collect transient en-passant state for possible move reversals
 	//it doesn't make sense to un-compute en-passant
@@ -378,7 +383,7 @@ CastlingStateComponent BoardUpdatingSystem::getCastlingState(GameStateContextCom
 	auto& [black_left_rook_moved, black_right_rook_moved, white_left_rook_moved, white_right_rook_moved,
 		black_king_moved, white_king_moved,
 		black_castled_left, black_castled_right, white_castled_left, white_castled_right]
-		= game_state_ctx.track_castling_state;
+		= game_state_ctx.castling_data_ctx.castling_state_data;
 
 	auto& movement_data = game_state_ctx.movement_data;
 
@@ -391,5 +396,53 @@ CastlingStateComponent BoardUpdatingSystem::getCastlingState(GameStateContextCom
 	black_king_moved	   |= ((BIT & init_black_king_mask)		  != 0ULL);
 	white_king_moved	   |= ((BIT & init_white_king_mask)		  != 0ULL);
 
-	return game_state_ctx.track_castling_state;
+	return game_state_ctx.castling_data_ctx.castling_state_data;
+}
+
+void BoardUpdatingSystem::enactCastlingMove(GameStateContextComponent& game_state_ctx)
+{
+	using enum pieceInfo::piece;
+	using enum CastlingData::Labels;
+
+	auto& [black_left_rook_moved, black_right_rook_moved, white_left_rook_moved, white_right_rook_moved,
+		black_king_moved, white_king_moved,
+		black_castled_left, black_castled_right, white_castled_left, white_castled_right]
+		= game_state_ctx.castling_data_ctx.castling_state_data;
+
+	auto& [king_placement, rook_direction]
+		= game_state_ctx.castling_data_ctx.castling_move_data;
+
+	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = game_state_ctx;
+
+	auto& color = MOVEMENT_DATA.attacker_color;
+
+	//clear current king position
+	const int KING_COLOR = white_king * (1 - color) + black_king * color;
+	BOARD.occupancy[color]   &= ~(BOARD.pieces[KING_COLOR]);
+	BOARD.pieces[KING_COLOR] = 0ULL;
+	
+	//place the king to it's castled spot
+	BOARD.occupancy[color]   |= king_placement;
+	BOARD.pieces[KING_COLOR] |= king_placement;
+
+	//adjust position of the rook
+	//right - 0
+	//left - 1
+	const uint64_t ROOK_LEFT_MASK  = king_placement >> 1;
+	const uint64_t ROOK_RIGHT_MASK = king_placement << 1;
+	const uint64_t SEL_ROOK_POS =
+		(ROOK_LEFT_MASK  & 0ULL -     (uint64_t)(rook_direction)) |
+		(ROOK_RIGHT_MASK & 0ULL - (uint64_t)(1 - rook_direction));
+
+	const int ROOK_COLOR = white_rook * (1 - color) + black_rook * color;
+
+	//place the rook
+	BOARD.occupancy[color]   |= SEL_ROOK_POS;
+	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;
+
+	//set castling state
+	black_castled_left = rook_direction * color;
+	black_castled_right = (1 - rook_direction) * color;
+	white_castled_left = rook_direction * (1 - color);
+	white_castled_right = (1 - rook_direction) * (1 - color);
 }
