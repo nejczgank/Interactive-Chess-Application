@@ -19,7 +19,7 @@ public:
 	static void updateBoards(GameStateContextComponent&, uint64_t);
 	static void reverseMovement(GameStateContextComponent&, uint64_t);
 	static CastlingStateComponent getCastlingState(GameStateContextComponent&);
-	//static void enactCastlingMove(GameStateContextComponent&);
+	static void enactCastlingMove(GameStateContextComponent&);
 private:
 	static void clearPickedPieceHelper(InitGameState::Board&, MovementData&);
 	static void clearOvertakenSquareHelper(InitGameState::Board&, MovementData&, PositionalEvalComponent&, uint64_t);
@@ -27,5 +27,4 @@ private:
 	static void placeNewPieceHelper(InitGameState::Board&, MovementData&, uint64_t);
 	static uint64_t enPassantPrecondition(MovementData&);
 	static void enPassantDetectionHelper(const InitGameState::Board&, MovementData&);
-	static void enactCastlingMove(GameStateContextComponent&);
 };
