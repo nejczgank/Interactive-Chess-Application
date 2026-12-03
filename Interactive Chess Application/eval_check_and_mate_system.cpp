@@ -773,3 +773,56 @@ void EvalCheckAndMateSystem::prepareKingMoveState(GameStateContextComponent& gam
 	movement_data.placement_square_idx = processed_square_idx;		//where the king is about to move
 	movement_data.picked_piece_type = calcPickedPieceType(game_state_ctx, VALID_PIECE_PLACEMENT);
 }
+
+//used within castling to determine whether any square in the designated path is being attacked
+int EvalCheckAndMateSystem::isCastlingSquareAttacked(GameStateContextComponent& game_state_ctx, const int PICKED_SQ_IDX, ExtractPathComponent& path_data, CheckOrCheckmateBlock::eval_flags check_or_checkmate_block)
+{
+	/*
+	* check if any one of enemy piece is attacking the processed square
+	* this usually means the king
+	*/
+
+	using enum pieceInfo::piece;
+	using enum CheckOrCheckmateBlock::eval_flags;
+
+	auto& [BOARD, movement_data, _1, _2, _3] = game_state_ctx;
+
+	//hold indicies and piece type state
+	const int HOLD_REAL_SQ_IDX = movement_data.picked_square_idx;
+	const int HOLD_REAL_PIECE_TYPE = movement_data.picked_piece_type;
+
+	//swap indicies
+	movement_data.picked_square_idx = PICKED_SQ_IDX;
+
+	//loop through all attacker piece types
+	constexpr pieceInfo::piece ATTACKERS[] = { knight, rook, bishop, queen };
+
+	bool is_attack_found = false;
+
+	//check for diagonal attacks
+	//check if the picked square is occupied by the attacker
+	const uint64_t PICKED_SQ = (1ULL << PICKED_SQ_IDX);
+	const uint64_t IF_ENEMY_PRESENT = 0ULL - ((BOARD.occupancy[movement_data.attacker_color] & PICKED_SQ) > 0); 
+	
+	const uint64_t VALID_PAWN_ATTACKS = MoveValidationSystem::findPawnAttacks(BOARD, movement_data);
+	const uint64_t ENEMY_PAWN_LOCATION = BOARD.pieces[getPieceIndex(pawn, movement_data.defender_color)];
+
+	const bool ATTACK_POSSIBLE = (IF_ENEMY_PRESENT & VALID_PAWN_ATTACKS & ENEMY_PAWN_LOCATION) > 0;
+
+	//1. check - finds if a pawn is instigating a check
+	is_attack_found |= (IF_ENEMY_PRESENT & VALID_PAWN_ATTACKS & ENEMY_PAWN_LOCATION) > 0;
+
+	//check sliding piece attacks
+	for (const auto piece : ATTACKERS)
+	{
+		movement_data.picked_piece_type = getPieceIndex(piece, movement_data.attacker_color); //set this value to access the exact validation type inside isAnyPieceAttacking
+		is_attack_found |= isAnyPieceAttacking(game_state_ctx, piece, path_data, is_attack_found);
+	}
+
+	//reset to real idx and piece type
+	movement_data.picked_square_idx = HOLD_REAL_SQ_IDX;
+	movement_data.picked_piece_type = HOLD_REAL_PIECE_TYPE;
+
+	//implicit bool to int conversion
+	return is_attack_found;
+}

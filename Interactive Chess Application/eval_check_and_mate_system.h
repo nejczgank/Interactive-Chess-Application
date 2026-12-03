@@ -29,8 +29,7 @@ class EvalCheckAndMateSystem {
 public:
 	//static void initState(InitGameState::Board&, MovementData&, const uint64_t, StalemateDataComponent&, const int, EvalCheckAndMateComponent&, TracePathComponent& path_data);
 	static int checkmateHandler(GameStateContextComponent&, uint64_t);
-	static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags); //used in castling
-
+	static int isCastlingSquareAttacked(GameStateContextComponent& game_state_ctx, const int PICKED_SQ_IDX, ExtractPathComponent& path_data, CheckOrCheckmateBlock::eval_flags check_or_checkmate_block);
 private:
 	//intermediary struct definitions
 	struct FoundOccupation
@@ -93,7 +92,7 @@ private:
 	static inline SwitchTeamsComponent getSwitchedTeamsData(const GameStateContextComponent&);
 	static inline void switchTeams(GameStateContextComponent&, const SwitchTeamsComponent&, const uint64_t);
 	static int evalSquareAttack(GameStateContextComponent&, uint64_t, CheckTypeFlagsInfo::eval_flags, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
-	//static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
+	static int isSquareAttacked(GameStateContextComponent&, const int, ExtractPathComponent&, CheckOrCheckmateBlock::eval_flags);
 	static bool isAnyPieceAttacking(GameStateContextComponent&, pieceInfo::piece, ExtractPathComponent&, bool);
 	
 	//finding eligible blockers when a checkmate occurs
