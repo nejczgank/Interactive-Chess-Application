@@ -190,8 +190,15 @@ int main() {
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
 		//Update the board with new values
-		BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
-
+		if (!is_castling)
+		{
+			BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
+		}
+		else if(is_castling)
+		{
+			BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
+		}
+		
 		//Update castling state
 		BoardUpdatingSystem::getCastlingState(game_state_ctx);
 

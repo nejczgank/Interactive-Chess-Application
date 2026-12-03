@@ -24,11 +24,6 @@ void BoardUpdatingSystem::updateBoards(GameStateContextComponent& game_state_ctx
 
 	auto& [board, movement_data, pos_eval_data, en_passant_data, castling_data_ctx] = game_state_ctx;
 
-	if ()
-	{
-
-	}
-
 	//collect transient en-passant state for possible move reversals
 	//it doesn't make sense to un-compute en-passant
 	en_passant_data.passant_mask = movement_data.passant_mask;
