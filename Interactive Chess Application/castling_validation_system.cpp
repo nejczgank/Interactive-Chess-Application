@@ -146,8 +146,8 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 
 	//rook placement relative to king
 	result.rook_direction =
-		(right & (IF_BL_CPATH_ENABLED | IF_WL_CPATH_ENABLED)) |
-		(left  & (IF_BR_CPATH_ENABLED | IF_WR_CPATH_ENABLED));
+		(left  & (IF_BL_CPATH_ENABLED | IF_WL_CPATH_ENABLED)) |
+		(right & (IF_BR_CPATH_ENABLED | IF_WR_CPATH_ENABLED));
 
 	return result;
 }

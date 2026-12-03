@@ -422,22 +422,54 @@ void BoardUpdatingSystem::enactCastlingMove(GameStateContextComponent& game_stat
 
 	//adjust position of the rook
 	//right - 0
-	//left - 1
-	const uint64_t ROOK_LEFT_MASK  = king_placement >> 1;
-	const uint64_t ROOK_RIGHT_MASK = king_placement << 1;
+	//left  - 1
+	const uint64_t ROOK_LEFT_MASK  = king_placement << 1; //k (R)
+	const uint64_t ROOK_RIGHT_MASK = king_placement >> 1; //(R) k
 	const uint64_t SEL_ROOK_POS =
-		(ROOK_LEFT_MASK  & 0ULL -     (uint64_t)(rook_direction)) |
-		(ROOK_RIGHT_MASK & 0ULL - (uint64_t)(1 - rook_direction));
+		(ROOK_LEFT_MASK  & (0ULL - (uint64_t)(rook_direction))) |
+		(ROOK_RIGHT_MASK & (0ULL - (uint64_t)(1 - rook_direction)));
 
 	const int ROOK_COLOR = white_rook * (1 - color) + black_rook * color;
 
 	//place the rook
-	BOARD.occupancy[color]   |= SEL_ROOK_POS;
-	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;
+	/*BOARD.occupancy[color]   |= SEL_ROOK_POS;
+	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;*/
+
+	//
+	const bool B_JUST_CASTLED_LEFT = rook_direction * color;
+	const bool B_JUST_CASTLED_RIGHT = (1 - rook_direction) * color;
+	const bool W_JUST_CASTLED_LEFT = rook_direction * (1 - color);
+	const bool W_JUST_CASTLED_RIGHT = (1 - rook_direction) * (1 - color);
+
+	//clear the initial rook
+
+	const uint64_t IF_B_JUST_CASTLED_LEFT  = 0ULL - (uint64_t)B_JUST_CASTLED_LEFT;
+	const uint64_t IF_B_JUST_CASTLED_RIGHT = 0ULL - (uint64_t)B_JUST_CASTLED_RIGHT;
+	const uint64_t IF_W_JUST_CASTLED_LEFT  = 0ULL - (uint64_t)W_JUST_CASTLED_LEFT;
+	const uint64_t IF_W_JUST_CASTLED_RIGHT = 0ULL - (uint64_t)W_JUST_CASTLED_RIGHT;
+
+	const uint64_t IF_BLACK_CASTLED_LEFT  = 0ULL - (uint64_t)(1 - black_castled_left);
+	const uint64_t IF_BLACK_CASTLED_RIGHT = 0ULL - (uint64_t)(1 - black_castled_right);
+	const uint64_t IF_WHITE_CASTLED_LEFT  = 0ULL - (uint64_t)(1 - white_castled_left);
+	const uint64_t IF_WHITE_CASTLED_RIGHT = 0ULL - (uint64_t)(1 - white_castled_right);
+
+	const uint64_t JUST_CASTLED_ROOK_MASK =
+	  ~((IF_B_JUST_CASTLED_LEFT  & IF_BLACK_CASTLED_LEFT  & init_black_left_rook_mask)  |
+		(IF_B_JUST_CASTLED_RIGHT & IF_BLACK_CASTLED_RIGHT & init_black_right_rook_mask) |
+		(IF_W_JUST_CASTLED_LEFT  & IF_WHITE_CASTLED_LEFT  & init_white_left_rook_mask)  |
+		(IF_W_JUST_CASTLED_RIGHT & IF_WHITE_CASTLED_RIGHT & init_white_right_rook_mask));
 
 	//set castling state
-	black_castled_left = rook_direction * color;
-	black_castled_right = (1 - rook_direction) * color;
-	white_castled_left = rook_direction * (1 - color);
-	white_castled_right = (1 - rook_direction) * (1 - color);
+	black_castled_left |= B_JUST_CASTLED_LEFT;
+	black_castled_right |= B_JUST_CASTLED_RIGHT;
+	white_castled_left |= W_JUST_CASTLED_LEFT;
+	white_castled_right |= W_JUST_CASTLED_RIGHT;
+
+	//clear the rook
+	BOARD.occupancy[color] &= JUST_CASTLED_ROOK_MASK;
+	BOARD.pieces[ROOK_COLOR] &= JUST_CASTLED_ROOK_MASK;
+
+	//place the rook
+	BOARD.occupancy[color] |= SEL_ROOK_POS;
+	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;
 }
