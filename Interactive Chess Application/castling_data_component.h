@@ -9,8 +9,10 @@ struct CastlingStateComponent
 	bool white_right_rook_moved{};
 	bool black_king_moved{};
 	bool white_king_moved{};
-	bool black_castled{};
-	bool white_castled{};
+	bool black_castled_left{};
+	bool black_castled_right{};
+	bool white_castled_left{};
+	bool white_castled_right{};
 };
 
 struct CastlingMoveData
