@@ -208,5 +208,5 @@ int main() {
 }
 
 //tomorrow:
-//pass that state to move and be done with castling
+//pass that state to move and be done with castling (dude castling has to be reversible)
 //complete stalemates

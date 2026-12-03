@@ -10,7 +10,7 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 
 	auto& [bl_rook_moved, br_rook_moved, wl_rook_moved, wr_rook_moved,
 		   b_king_moved, w_king_moved,
-		   b_castled, w_castled] 
+		   b_castled_left, b_castled_right, w_castled_left, w_castled_right] 
 		   = game_state_ctx.track_castling_state;
 
 	auto& [BOARD, MOVEMENT_DATA, _1, _2, _3] = game_state_ctx;
@@ -97,10 +97,10 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	uint64_t IF_WR_CPATH_ENABLED = IF_WR_CPATH_FREE & 0ULL-(uint64_t)(1 - wr_rook_moved) & 0ULL-(uint64_t)(1 - w_king_moved);
 
 	//if neither has thus far castled
-	IF_BL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled);
-	IF_BR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled);
-	IF_WL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled);
-	IF_WR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled);
+	IF_BL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled_left);
+	IF_BR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - b_castled_right);
+	IF_WL_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled_left);
+	IF_WR_CPATH_ENABLED &= 0ULL-(uint64_t)(1 - w_castled_right);
 
 	//find whether any part of the path is being attacked by the enemy piece
 	//also find whether the king is under check

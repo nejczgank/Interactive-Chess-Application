@@ -377,7 +377,7 @@ CastlingStateComponent BoardUpdatingSystem::getCastlingState(GameStateContextCom
 
 	auto& [black_left_rook_moved, black_right_rook_moved, white_left_rook_moved, white_right_rook_moved,
 		black_king_moved, white_king_moved,
-		black_castled, white_castled]
+		black_castled_left, black_castled_right, white_castled_left, white_castled_right]
 		= game_state_ctx.track_castling_state;
 
 	auto& movement_data = game_state_ctx.movement_data;
