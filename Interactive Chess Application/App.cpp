@@ -208,6 +208,5 @@ int main() {
 }
 
 //tomorrow:
-//test whether blocking and other conditions work also
 //pass that state to move and be done with castling
 //complete stalemates

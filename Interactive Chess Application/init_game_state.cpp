@@ -2,7 +2,7 @@
 
 InitGameState::InitGameState() {
 
-	white_pawns_ = 0xf702;//0x8f700;//0x000000000000FF00;
+	white_pawns_ = 0x000000000000FF00;
 	white_knights_ = 0x40040;//0x0000000000000042;
 	white_rooks_     = 0x0000000000000081;
 	white_bishops_ = 0x100020;//0x0000000000000024;
