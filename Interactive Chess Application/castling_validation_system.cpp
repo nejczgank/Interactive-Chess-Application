@@ -24,7 +24,7 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	constexpr uint64_t B_LEFT_CASTLE_POS  = 0x400000000000000;
 	constexpr uint64_t B_RIGHT_CASTLE_POS = 0x4000000000000000;
 	constexpr uint64_t W_LEFT_CASTLE_POS  = 0x4;
-	constexpr uint64_t W_RIGHT_CASTLE_POS = 0x20;
+	constexpr uint64_t W_RIGHT_CASTLE_POS = 0x40;
 
 	//early return if selected positions don't match where the king should move from and to
 	auto& color = MOVEMENT_DATA.attacker_color;
@@ -57,29 +57,43 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 		{black, init_black_king_mask}
 	};
 
-	const uint64_t (*COMMON_COLOR_PIECES)[2] = &COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
+	const uint64_t (&COMMON_COLOR_PIECES)[2] = COMMON_PIECE_MASKS[MOVEMENT_DATA.attacker_color];
 	constexpr int _all = all;
 
-	const uint64_t COLOR_SEL_ROOKS =
+	uint64_t COLOR_SEL_ROOK =
 		(BOARD.pieces[white_rook] & 0ULL - (1 - color)) |
 		(BOARD.pieces[black_rook] & 0ULL - (color));
+
+	//
+	const uint64_t BL_PLACED_PATH = 0ULL - (uint64_t)((BLACK_LEFT_CPATH  & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t BR_PLACED_PATH = 0ULL - (uint64_t)((BLACK_RIGHT_CPATH & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t WL_PLACED_PATH = 0ULL - (uint64_t)((WHITE_LEFT_CPATH  & PLACEMENT_BIT_MASK) > 0);
+	const uint64_t WR_PLACED_PATH = 0ULL - (uint64_t)((WHITE_RIGHT_CPATH & PLACEMENT_BIT_MASK) > 0);
+
+	uint64_t dude_wtf = init_black_left_rook_mask;
+	
+	COLOR_SEL_ROOK = COLOR_SEL_ROOK &
+		((BL_PLACED_PATH & dude_wtf)  |
+		(BR_PLACED_PATH & init_black_right_rook_mask) |
+		(WL_PLACED_PATH & init_white_left_rook_mask)  |
+		(WR_PLACED_PATH & init_white_right_rook_mask));
 
 	const uint64_t COLOR_SEL_KING =
 		(BOARD.pieces[white_king] & 0ULL - (1 - color)) |
 		(BOARD.pieces[black_king] & 0ULL - (color));
 
 	//check whether the path between is clear and contains a king and a rook at the ends
-	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all, &COLOR_SEL_ROOKS, &COLOR_SEL_KING](uint64_t init_rook_mask, uint64_t cpath)
+	const auto IF_PIECE_CPATH_FREE = [&BOARD, &COMMON_COLOR_PIECES, &_all, &COLOR_SEL_ROOK, &COLOR_SEL_KING](uint64_t init_rook_mask, uint64_t cpath)
 	{
 		constexpr int color = 0;
 		constexpr int init_king_mask = 1;
 		constexpr int all = 2;
 
-		uint64_t PATH = (init_rook_mask											 & COLOR_SEL_ROOKS) | // exact color rook on the path
-						((*COMMON_COLOR_PIECES)[init_king_mask]					 & COLOR_SEL_KING)  | // exact color king on the path
-						((~(init_rook_mask | (*COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]); // in between path free of all pieces
+		uint64_t PATH = (init_rook_mask											 & COLOR_SEL_ROOK) | // exact color rook on the path
+						((COMMON_COLOR_PIECES)[init_king_mask]					 & COLOR_SEL_KING)  | // exact color king on the path
+						((~(init_rook_mask | (COMMON_COLOR_PIECES)[init_king_mask]) & cpath) & BOARD.occupancy[_all]); // in between path free of all pieces
 
-		const uint64_t ROOK_KING_SUM = (*COMMON_COLOR_PIECES)[init_king_mask] + init_rook_mask; // sum of values for the king and the rook
+		const uint64_t ROOK_KING_SUM = (COMMON_COLOR_PIECES)[init_king_mask] + init_rook_mask; // sum of values for the king and the rook
 		const uint64_t IF_PIECE_CPATH_FREE = 0ULL - (uint64_t)(PATH == ROOK_KING_SUM); // matching the sum to the sum of all potential pieces on the path
 		return IF_PIECE_CPATH_FREE;
 	};

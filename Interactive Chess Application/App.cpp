@@ -92,8 +92,8 @@ int main() {
 	};
 
 	//Initialize player turn state
-	bool white_turn = 1;
-	bool black_turn = 0;
+	bool white_turn = 0;
+	bool black_turn = 1;
 
 	//Initialize checkmate data
 	std::string winner{};
@@ -216,5 +216,14 @@ int main() {
 }
 
 //tomorrow:
-//
+//serious issues with castling to the right:
+// the appropriate e1-Cg1 fails at input validation FIXED
+// doing e1-Cf1 works when it shouldn't by taking your leftmost rook and castling with that one FIXED
+// the following moves also fuck up checkmate validation for some reason:
+// a2-a3, e8-Cc8, e8-Cg8, e1-Cc1, a7-a6, e1-Cc1 <- check somehow resolves to 1 aka discovered FIXED
+// if castling a2-a3 and then attempting to do the same with e8-Cg8 it says invalid while the a3 pawn turns to an enemy king...
+
+//castling move reversal:
+// you have to adjust movement data when you castle. picked pieces I think cuz it matters for check validation I think
+// and also you gotta ensure that move reversal will work with this sloppy architecture
 //complete stalemates
