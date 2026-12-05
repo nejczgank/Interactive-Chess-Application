@@ -162,8 +162,15 @@ int main() {
 		//---------------//---------------//--------------- CHECK VALIDATION / GAME ENDING CONDITION ---------------//---------------//---------------//---------------
 		
 		//obtain an evaluation regarding checks or checkmates
-		eval_check = EvalCheckAndMateSystem::checkmateHandler(game_state_ctx, valid_piece_placement);
-
+		if (!is_castling)
+		{
+			eval_check = EvalCheckAndMateSystem::checkmateHandler(game_state_ctx, valid_piece_placement);
+		}
+		else if (is_castling)
+		{
+			eval_check = EvalCheckAndMateSystem::checkmateHandler(game_state_ctx);
+		}
+		
 		//determine check and update state of the game
 		switch (eval_check)
 		{
@@ -185,7 +192,7 @@ int main() {
 			std::cout << "Checkmate " << winner << " wins!\n\n\n";
 			return 0;
 		};
-		std::cout << eval_check << '\n';
+		//std::cout << eval_check << '\n';
 
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
@@ -199,8 +206,15 @@ int main() {
 			BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
 		}
 		
+		Display::displayBoard(&board);
+		std::cout << "\n";
+		BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
+		Display::displayBoard(&board);
+		return 0;
+
+
 		//Update castling state
-		BoardUpdatingSystem::getCastlingState(game_state_ctx);
+		BoardUpdatingSystem::updateCastlingState(game_state_ctx);
 
 		//Update turn state
 		white_turn ^= 1;
@@ -227,3 +241,9 @@ int main() {
 // you have to adjust movement data when you castle. picked pieces I think cuz it matters for check validation I think
 // and also you gotta ensure that move reversal will work with this sloppy architecture
 //complete stalemates
+
+//today:
+//okay so the issue comes to how checkmate is handled when castling. I have decided to bifrucate the program. therefore these are my tasks today:
+//1. move reversal for castling
+//2. glueing together a separate checkmate validation when castling is concerned
+//maybe I'll have enough time left to tackle the real issue which is incorporating stalemates and the issues they produce to the program

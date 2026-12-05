@@ -24,12 +24,13 @@
 #include "eval_board_state_edit_info.h"
 #include "check_or_checkmate_block.h"
 
-
 class EvalCheckAndMateSystem {
 public:
-	//static void initState(InitGameState::Board&, MovementData&, const uint64_t, StalemateDataComponent&, const int, EvalCheckAndMateComponent&, TracePathComponent& path_data);
+	//regular move check and checkmate validation
 	static int checkmateHandler(GameStateContextComponent&, uint64_t);
+	//castling check and checkmate validation
 	static int isCastlingSquareAttacked(GameStateContextComponent& game_state_ctx, const int PICKED_SQ_IDX, ExtractPathComponent& path_data, CheckOrCheckmateBlock::eval_flags check_or_checkmate_block);
+	static int checkmateHandler(GameStateContextComponent&);
 private:
 	//intermediary struct definitions
 	struct FoundOccupation

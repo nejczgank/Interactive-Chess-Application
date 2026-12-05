@@ -18,8 +18,9 @@ public:
 	static uint64_t movementValidation(MovementData&, uint64_t);
 	static void updateBoards(GameStateContextComponent&, uint64_t);
 	static void reverseMovement(GameStateContextComponent&, uint64_t);
-	static CastlingStateComponent getCastlingState(GameStateContextComponent&);
+	static CastlingStateComponent updateCastlingState(GameStateContextComponent&);
 	static void enactCastlingMove(GameStateContextComponent&);
+	static void reverseCastlingMove(GameStateContextComponent&);
 private:
 	static void clearPickedPieceHelper(InitGameState::Board&, MovementData&);
 	static void clearOvertakenSquareHelper(InitGameState::Board&, MovementData&, PositionalEvalComponent&, uint64_t);
