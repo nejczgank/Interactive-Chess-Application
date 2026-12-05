@@ -204,17 +204,12 @@ int main() {
 		else if(is_castling)
 		{
 			BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
+			Display::displayBoard(&board);
+			BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
 		}
 		
-		Display::displayBoard(&board);
-		std::cout << "\n";
-		BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
-		Display::displayBoard(&board);
-		return 0;
-
-
 		//Update castling state
-		BoardUpdatingSystem::updateCastlingState(game_state_ctx);
+		BoardUpdatingSystem::castlingPiecesMovement(game_state_ctx);
 
 		//Update turn state
 		white_turn ^= 1;

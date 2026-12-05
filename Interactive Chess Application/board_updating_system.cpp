@@ -371,7 +371,7 @@ void BoardUpdatingSystem::reverseMovement(GameStateContextComponent& game_state_
 	board.occupancy[all] = board.occupancy[white] | board.occupancy[black];
 }
 
-CastlingStateComponent BoardUpdatingSystem::updateCastlingState(GameStateContextComponent& game_state_ctx)
+CastlingStateComponent BoardUpdatingSystem::castlingPiecesMovement(GameStateContextComponent& game_state_ctx)
 {
 	using enum CastlingData::Labels;
 
@@ -431,11 +431,56 @@ void BoardUpdatingSystem::enactCastlingMove(GameStateContextComponent& game_stat
 
 	const int ROOK_COLOR = white_rook * (1 - color) + black_rook * color;
 
-	//place the rook
-	/*BOARD.occupancy[color]   |= SEL_ROOK_POS;
-	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;*/
-
 	//
+	//const bool B_JUST_CASTLED_LEFT = rook_direction * color;
+	//const bool B_JUST_CASTLED_RIGHT = (1 - rook_direction) * color;
+	//const bool W_JUST_CASTLED_LEFT = rook_direction * (1 - color);
+	//const bool W_JUST_CASTLED_RIGHT = (1 - rook_direction) * (1 - color);
+
+	////clear the initial rook
+	//const uint64_t IF_B_JUST_CASTLED_LEFT  = 0ULL - (uint64_t)B_JUST_CASTLED_LEFT;
+	//const uint64_t IF_B_JUST_CASTLED_RIGHT = 0ULL - (uint64_t)B_JUST_CASTLED_RIGHT;
+	//const uint64_t IF_W_JUST_CASTLED_LEFT  = 0ULL - (uint64_t)W_JUST_CASTLED_LEFT;
+	//const uint64_t IF_W_JUST_CASTLED_RIGHT = 0ULL - (uint64_t)W_JUST_CASTLED_RIGHT;
+
+	//const uint64_t IF_BLACK_CASTLED_LEFT  = 0ULL - (uint64_t)(1 - black_castled_left);
+	//const uint64_t IF_BLACK_CASTLED_RIGHT = 0ULL - (uint64_t)(1 - black_castled_right);
+	//const uint64_t IF_WHITE_CASTLED_LEFT  = 0ULL - (uint64_t)(1 - white_castled_left);
+	//const uint64_t IF_WHITE_CASTLED_RIGHT = 0ULL - (uint64_t)(1 - white_castled_right);
+
+	//const uint64_t JUST_CASTLED_ROOK_MASK =
+	//  ~((IF_B_JUST_CASTLED_LEFT  & IF_BLACK_CASTLED_LEFT  & init_black_left_rook_mask)  |
+	//	(IF_B_JUST_CASTLED_RIGHT & IF_BLACK_CASTLED_RIGHT & init_black_right_rook_mask) |
+	//	(IF_W_JUST_CASTLED_LEFT  & IF_WHITE_CASTLED_LEFT  & init_white_left_rook_mask)  |
+	//	(IF_W_JUST_CASTLED_RIGHT & IF_WHITE_CASTLED_RIGHT & init_white_right_rook_mask));
+
+	CastledDirComponent castled_state_data = updateCastledState(game_state_ctx);
+	auto& [B_JUST_CASTLED_LEFT, B_JUST_CASTLED_RIGHT, W_JUST_CASTLED_LEFT, W_JUST_CASTLED_RIGHT, JUST_CASTLED_ROOK_MASK] = castled_state_data;
+
+	//set castling state
+	black_castled_left  |= B_JUST_CASTLED_LEFT;
+	black_castled_right |= B_JUST_CASTLED_RIGHT;
+	white_castled_left  |= W_JUST_CASTLED_LEFT;
+	white_castled_right |= W_JUST_CASTLED_RIGHT;
+
+	//clear the rook
+	BOARD.occupancy[color] &= JUST_CASTLED_ROOK_MASK;
+	BOARD.pieces[ROOK_COLOR] &= JUST_CASTLED_ROOK_MASK;
+
+	//place the rook
+	BOARD.occupancy[color] |= SEL_ROOK_POS;
+	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;
+}
+
+inline BoardUpdatingSystem::CastledDirComponent BoardUpdatingSystem::updateCastledState(GameStateContextComponent& game_state_ctx)
+{
+	using enum CastlingData::Labels;
+
+	auto& [_1, rook_direction] = game_state_ctx.castling_data_ctx.castling_move_data;
+	auto& [_2, MOVEMENT_DATA, _3, _4, _5] = game_state_ctx;
+	auto& color = MOVEMENT_DATA.attacker_color;
+	auto& [_6, _7, _8, _9, _10, _11, black_castled_left, black_castled_right, white_castled_left, white_castled_right] = game_state_ctx.castling_data_ctx.castling_state_data;
+
 	const bool B_JUST_CASTLED_LEFT = rook_direction * color;
 	const bool B_JUST_CASTLED_RIGHT = (1 - rook_direction) * color;
 	const bool W_JUST_CASTLED_LEFT = rook_direction * (1 - color);
@@ -453,27 +498,18 @@ void BoardUpdatingSystem::enactCastlingMove(GameStateContextComponent& game_stat
 	const uint64_t IF_WHITE_CASTLED_RIGHT = 0ULL - (uint64_t)(1 - white_castled_right);
 
 	const uint64_t JUST_CASTLED_ROOK_MASK =
-	  ~((IF_B_JUST_CASTLED_LEFT  & IF_BLACK_CASTLED_LEFT  & init_black_left_rook_mask)  |
-		(IF_B_JUST_CASTLED_RIGHT & IF_BLACK_CASTLED_RIGHT & init_black_right_rook_mask) |
-		(IF_W_JUST_CASTLED_LEFT  & IF_WHITE_CASTLED_LEFT  & init_white_left_rook_mask)  |
-		(IF_W_JUST_CASTLED_RIGHT & IF_WHITE_CASTLED_RIGHT & init_white_right_rook_mask));
+		~((IF_B_JUST_CASTLED_LEFT  & IF_BLACK_CASTLED_LEFT  & init_black_left_rook_mask)  |
+		  (IF_B_JUST_CASTLED_RIGHT & IF_BLACK_CASTLED_RIGHT & init_black_right_rook_mask) |
+		  (IF_W_JUST_CASTLED_LEFT  & IF_WHITE_CASTLED_LEFT  & init_white_left_rook_mask)  |
+		  (IF_W_JUST_CASTLED_RIGHT & IF_WHITE_CASTLED_RIGHT & init_white_right_rook_mask));
 
-	//set castling state
-	black_castled_left  |= B_JUST_CASTLED_LEFT;
-	black_castled_right |= B_JUST_CASTLED_RIGHT;
-	white_castled_left  |= W_JUST_CASTLED_LEFT;
-	white_castled_right |= W_JUST_CASTLED_RIGHT;
-
-	//you forgot to set the movement state properly so that you don't incur subsequent discovered checks
-	//actually i think it's just the unmake move for castling missing in here that does this bullshit
-
-	//clear the rook
-	BOARD.occupancy[color] &= JUST_CASTLED_ROOK_MASK;
-	BOARD.pieces[ROOK_COLOR] &= JUST_CASTLED_ROOK_MASK;
-
-	//place the rook
-	BOARD.occupancy[color] |= SEL_ROOK_POS;
-	BOARD.pieces[ROOK_COLOR] |= SEL_ROOK_POS;
+	return {
+		B_JUST_CASTLED_LEFT,
+		B_JUST_CASTLED_RIGHT,
+		W_JUST_CASTLED_LEFT,
+		W_JUST_CASTLED_RIGHT,
+		JUST_CASTLED_ROOK_MASK
+	};
 }
 
 void BoardUpdatingSystem::reverseCastlingMove(GameStateContextComponent& game_state_ctx)
@@ -533,7 +569,7 @@ void BoardUpdatingSystem::reverseCastlingMove(GameStateContextComponent& game_st
 
 	//reset x piece moved state
 	//^ here you have to be specific about which piece has been moved due to earlier castles
-	//actually I don't think that this segment is even neccessary to begin with since the update matters,
+	//actually I don't think that this segment is even necessary to begin with since the update matters,
 	//only when you are accounting 
 	//rooks
 	//black_left_rook_moved = 0ULL;
@@ -548,8 +584,17 @@ void BoardUpdatingSystem::reverseCastlingMove(GameStateContextComponent& game_st
 	//you also need to be specific here and you cannot just blindly reset all states
 	
 	//you find these out based on whether the designated color king and rook just moved
-	/*black_castled_left  = 0ULL;
-	black_castled_right = 0ULL;
-	white_castled_left  = 0ULL;
-	white_castled_right = 0ULL;*/
+	//if zero so far and if this thing gets updated right now
+	CastledDirComponent castled_state_data = updateCastledState(game_state_ctx);
+	auto& [B_JUST_CASTLED_LEFT, B_JUST_CASTLED_RIGHT, W_JUST_CASTLED_LEFT, W_JUST_CASTLED_RIGHT, _4] = castled_state_data;
+
+	const bool RESET_BL_CASTLE = B_JUST_CASTLED_LEFT  * (1 - black_castled_left);
+	const bool RESET_BR_CASTLE = B_JUST_CASTLED_RIGHT * (1 - black_castled_right);
+	const bool RESET_WL_CASTLE = W_JUST_CASTLED_LEFT  * (1 - white_castled_left);
+	const bool RESET_WR_CASTLE = W_JUST_CASTLED_RIGHT * (1 - white_castled_right);
+
+	black_castled_left  = RESET_BL_CASTLE;
+	black_castled_right = RESET_BR_CASTLE;
+	white_castled_left  = RESET_WL_CASTLE;
+	white_castled_right = RESET_WR_CASTLE;
 }
