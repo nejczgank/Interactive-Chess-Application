@@ -774,6 +774,7 @@ void EvalCheckAndMateSystem::prepareKingMoveState(GameStateContextComponent& gam
 	movement_data.picked_piece_type = calcPickedPieceType(game_state_ctx, VALID_PIECE_PLACEMENT);
 }
 
+//castling check and checkmate validation
 //used within castling to determine whether any square in the designated path is being attacked
 int EvalCheckAndMateSystem::isCastlingSquareAttacked(GameStateContextComponent& game_state_ctx, const int PICKED_SQ_IDX, ExtractPathComponent& path_data, CheckOrCheckmateBlock::eval_flags check_or_checkmate_block)
 {
@@ -825,4 +826,15 @@ int EvalCheckAndMateSystem::isCastlingSquareAttacked(GameStateContextComponent& 
 
 	//implicit bool to int conversion
 	return is_attack_found;
+}
+
+int EvalCheckAndMateSystem::checkmateHandler(GameStateContextComponent& game_state_ctx)
+{
+	//check for imposing check (discovered is impossible)
+	//if imposing check is present check for checkmate. that includes:
+	//1. blocking possiblity
+	//2. king evasion
+
+
+	return 0;
 }

@@ -69,11 +69,9 @@ CastlingMoveData CastlingValidation::castlingValidator(GameStateContextComponent
 	const uint64_t BR_PLACED_PATH = 0ULL - (uint64_t)((BLACK_RIGHT_CPATH & PLACEMENT_BIT_MASK) > 0);
 	const uint64_t WL_PLACED_PATH = 0ULL - (uint64_t)((WHITE_LEFT_CPATH  & PLACEMENT_BIT_MASK) > 0);
 	const uint64_t WR_PLACED_PATH = 0ULL - (uint64_t)((WHITE_RIGHT_CPATH & PLACEMENT_BIT_MASK) > 0);
-
-	uint64_t dude_wtf = init_black_left_rook_mask;
 	
 	COLOR_SEL_ROOK = COLOR_SEL_ROOK &
-		((BL_PLACED_PATH & dude_wtf)  |
+		((BL_PLACED_PATH & init_black_left_rook_mask) |
 		(BR_PLACED_PATH & init_black_right_rook_mask) |
 		(WL_PLACED_PATH & init_white_left_rook_mask)  |
 		(WR_PLACED_PATH & init_white_right_rook_mask));
