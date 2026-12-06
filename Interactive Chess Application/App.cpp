@@ -204,11 +204,9 @@ int main() {
 		else if(is_castling)
 		{
 			BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
-			Display::displayBoard(&board);
-			BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
 		}
 		
-		//Update castling state
+		//Check whether any of the pieces required for castling have moved off their initial spots, thus preventing castling
 		BoardUpdatingSystem::castlingPiecesMovement(game_state_ctx);
 
 		//Update turn state
@@ -239,6 +237,6 @@ int main() {
 
 //today:
 //okay so the issue comes to how checkmate is handled when castling. I have decided to bifrucate the program. therefore these are my tasks today:
-//1. move reversal for castling
+//1. move reversal for castling	DONE
 //2. glueing together a separate checkmate validation when castling is concerned
 //maybe I'll have enough time left to tackle the real issue which is incorporating stalemates and the issues they produce to the program
