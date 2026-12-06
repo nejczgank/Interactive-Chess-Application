@@ -177,6 +177,7 @@ int main() {
 		case discovered:
 			std::cout << "Illegal move. King exposed to an incoming attack\n";
 			continue;
+
 		case check:
 			if (prev_check == check)
 			{
@@ -185,6 +186,7 @@ int main() {
 			}
 			std::cout << "Check\n";
 			break;
+
 		case checkmate:
 			if (!is_castling)
 			{
@@ -194,12 +196,14 @@ int main() {
 			{
 				BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
 			}
+
 			Display::displayBoard(&board);
+
 			winner = movement_data.attacker_color == 0 ? "White" : "Black";
 			std::cout << "Checkmate " << winner << " wins!\n\n\n";
+
 			return 0;
 		};
-		//std::cout << eval_check << '\n';
 
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
