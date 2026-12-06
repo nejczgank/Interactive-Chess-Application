@@ -835,9 +835,9 @@ int EvalCheckAndMateSystem::checkmateHandler(GameStateContextComponent& game_sta
 	using enum pieceInfo::piece;
 
 	auto& [_1, rook_direction] = game_state_ctx.castling_data_ctx.castling_move_data;
-	auto& [BOARD, MOVEMENT_DATA, _2, _3, _4] = game_state_ctx;
-	auto& color = MOVEMENT_DATA.attacker_color;
-	
+	auto& [BOARD, movement_data, _2, _3, _4] = game_state_ctx;
+	auto& color = movement_data.attacker_color;
+
 	//CHECK FOR IMPOSING CHECK
 	ExtractPathComponent path_data{ attack_ray, {} };
 
@@ -852,25 +852,42 @@ int EvalCheckAndMateSystem::checkmateHandler(GameStateContextComponent& game_sta
 
 	//simulate the attack and obtain a result
 	const int IS_ATTACK_FOUND = isSquareAttacked(game_state_ctx, DIR_ROOK_OFFSET, path_data, check);
-	
+
 	//reverse castling move
 	BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
-
-	//std::cout << IS_ATTACK_FOUND;
 
 	if (IS_ATTACK_FOUND != true)
 	{
 		constexpr int NO_CHECK = 0;
 		return NO_CHECK;
 	}
-	
+
 	//IMPOSING CHECK CONFIRMED. FIND IF CHECKMATE CAN OCCUR
+	BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
 
+	HoldMovementDataComponent hold_movement_data = {
+		movement_data.picked_square_idx,
+		movement_data.picked_piece_type,
+		movement_data.placement_square_idx,
+		movement_data.placed_piece_type
+	};
 
+	movement_data.picked_square_idx = std::countr_zero(DIR_ROOK_OFFSET);
+	movement_data.picked_piece_type = white_rook * (1 - color) + black_rook * color;
+	movement_data.placement_square_idx = std::countr_zero(DIR_ROOK_OFFSET);
+	movement_data.placed_piece_type = -1;
 
-	//if imposing check is present check for checkmate. that includes:
-	//1. blocking possiblity
-	//2. king evasion
+	int IS_CHECKMATE = isKingCheckmate(game_state_ctx, DIR_ROOK_OFFSET);
 
-	return 0;
+	movement_data.picked_square_idx = hold_movement_data.HOLD_PICKED_IDX;
+	movement_data.picked_piece_type = hold_movement_data.HOLD_PICKED_PIECE_TYPE;
+	movement_data.placement_square_idx = hold_movement_data.HOLD_PLACEMENT_SQUARE_IDX;
+	movement_data.placed_piece_type = hold_movement_data.HOLD_PLACED_PIECE_TYPE;
+
+	BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
+
+	int constexpr CHECK = 2;
+	int constexpr CHECKMATE = 3;
+
+	return CHECKMATE * IS_CHECKMATE + CHECK * (1 - IS_CHECKMATE);
 }
