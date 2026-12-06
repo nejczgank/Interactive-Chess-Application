@@ -830,11 +830,47 @@ int EvalCheckAndMateSystem::isCastlingSquareAttacked(GameStateContextComponent& 
 
 int EvalCheckAndMateSystem::checkmateHandler(GameStateContextComponent& game_state_ctx)
 {
-	//check for imposing check (discovered is impossible)
+	using enum ExtractRayTypeInfo::ray_type;
+	using enum CheckOrCheckmateBlock::eval_flags;
+	using enum pieceInfo::piece;
+
+	auto& [_1, rook_direction] = game_state_ctx.castling_data_ctx.castling_move_data;
+	auto& [BOARD, MOVEMENT_DATA, _2, _3, _4] = game_state_ctx;
+	auto& color = MOVEMENT_DATA.attacker_color;
+	
+	//CHECK FOR IMPOSING CHECK
+	ExtractPathComponent path_data{ attack_ray, {} };
+
+	//enact castling move
+	BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
+
+	//find the rook idx
+	const int KING_COLOR = white_king * (1 - color) + black_king * color;
+	const uint64_t DIR_ROOK_OFFSET =
+		((0ULL - (uint64_t)(rook_direction)) & (BOARD.pieces[KING_COLOR] << 1)) |
+		((0ULL - (uint64_t)(1 - rook_direction))) & (BOARD.pieces[KING_COLOR] >> 1);
+
+	//simulate the attack and obtain a result
+	const int IS_ATTACK_FOUND = isSquareAttacked(game_state_ctx, DIR_ROOK_OFFSET, path_data, check);
+	
+	//reverse castling move
+	BoardUpdatingSystem::reverseCastlingMove(game_state_ctx);
+
+	//std::cout << IS_ATTACK_FOUND;
+
+	if (IS_ATTACK_FOUND != true)
+	{
+		constexpr int NO_CHECK = 0;
+		return NO_CHECK;
+	}
+	
+	//IMPOSING CHECK CONFIRMED. FIND IF CHECKMATE CAN OCCUR
+
+
+
 	//if imposing check is present check for checkmate. that includes:
 	//1. blocking possiblity
 	//2. king evasion
-
 
 	return 0;
 }
