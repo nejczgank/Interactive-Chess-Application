@@ -514,8 +514,6 @@ inline BoardUpdatingSystem::CastledDirComponent BoardUpdatingSystem::updateCastl
 
 void BoardUpdatingSystem::reverseCastlingMove(GameStateContextComponent& game_state_ctx)
 {
-	//oof I think that I cannot just simply copy paste previous solutions because they require me to adjust movement updating code
-
 	using enum pieceInfo::piece;
 	using enum CastlingData::Labels;
 
@@ -567,24 +565,6 @@ void BoardUpdatingSystem::reverseCastlingMove(GameStateContextComponent& game_st
 	BOARD.occupancy[color] |= KING_RESET_POS;
 	BOARD.pieces[KING_COLOR] |= KING_RESET_POS;
 
-	//reset x piece moved state
-	//^ here you have to be specific about which piece has been moved due to earlier castles
-	//actually I don't think that this segment is even necessary to begin with since the update matters,
-	//only when you are accounting 
-	//rooks
-	//black_left_rook_moved = 0ULL;
-	//black_right_rook_moved = 0ULL;
-	//white_left_rook_moved = 0ULL;
-	//white_right_rook_moved = 0ULL;
-	////kings
-	//black_king_moved = 0ULL;
-	//white_king_moved = 0ULL;
-
-	//reset castling state
-	//you also need to be specific here and you cannot just blindly reset all states
-	
-	//you find these out based on whether the designated color king and rook just moved
-	//if zero so far and if this thing gets updated right now
 	CastledDirComponent castled_state_data = updateCastledState(game_state_ctx);
 	auto& [B_JUST_CASTLED_LEFT, B_JUST_CASTLED_RIGHT, W_JUST_CASTLED_LEFT, W_JUST_CASTLED_RIGHT, _4] = castled_state_data;
 
