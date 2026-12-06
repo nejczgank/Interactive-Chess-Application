@@ -186,7 +186,14 @@ int main() {
 			std::cout << "Check\n";
 			break;
 		case checkmate:
-			BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
+			if (!is_castling)
+			{
+				BoardUpdatingSystem::updateBoards(game_state_ctx, valid_piece_placement);
+			}
+			else if(is_castling)
+			{
+				BoardUpdatingSystem::enactCastlingMove(game_state_ctx);
+			}
 			Display::displayBoard(&board);
 			winner = movement_data.attacker_color == 0 ? "White" : "Black";
 			std::cout << "Checkmate " << winner << " wins!\n\n\n";
