@@ -245,7 +245,7 @@ int main() {
 
 		DrawConditionsSystem::fiftyMoveDraw(game_state_ctx, draw_conditions, fifty_move_draw_data);
 
-		if (draw_conditions.any_draw)
+		if (draw_conditions.any_draw())
 		{
 			std::cout << "Draw!\n\n\n";
 		}
