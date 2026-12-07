@@ -244,6 +244,7 @@ int main() {
 		//---------------//---------------//--------------- CHECK FOR DRAWS / GAME ENDING CONDITION ---------------//---------------//---------------
 
 		DrawConditionsSystem::fiftyMoveDraw(game_state_ctx, draw_conditions, fifty_move_draw_data);
+		DrawConditionsSystem::insufficientMaterialDraw(game_state_ctx, draw_conditions);
 
 		if (draw_conditions.any_draw())
 		{

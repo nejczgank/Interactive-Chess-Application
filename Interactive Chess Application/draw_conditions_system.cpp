@@ -50,3 +50,48 @@ void DrawConditionsSystem::setFiftyMoveDrawState(const GameStateContextComponent
 	fifty_move_draw_data.pawn_board = BOARD.pieces[PAWN_COLOR];
 	fifty_move_draw_data.all_boards = BOARD.occupancy[all];
 }
+
+void DrawConditionsSystem::insufficientMaterialDraw(const GameStateContextComponent& game_state_ctx, DrawConditionsComponent& draw_conditions)
+{
+	using enum occupancyInfo::occupancy;
+	using enum pieceInfo::piece;
+
+	auto& [BOARD, MOVEMENT_DATA, _2, _3, _4] = game_state_ctx;
+	auto& color = MOVEMENT_DATA.attacker_color;
+	
+	//check if only kings exist on the board
+	uint64_t all_board = BOARD.occupancy[all];
+
+	all_board ^= BOARD.pieces[white_king];
+	all_board ^= BOARD.pieces[black_king];
+
+	//if they are the only ones present the draw will be called irrespective of the following code
+	const bool ONLY_KINGS = (all_board == 0ULL);
+	
+	//evaluate whether the exact amount of minor pieces allowed for insufficient material are present
+	constexpr int MAX_PIECE = 1;
+
+	const int WHITE_KNIGHT_COUNT = std::countr_one(BOARD.pieces[white_knight]);
+	const int WHITE_BISHOP_COUNT = std::countr_one(BOARD.pieces[white_bishop]);
+
+	const bool WHITE_VALID_SET = (WHITE_KNIGHT_COUNT + WHITE_BISHOP_COUNT) <= MAX_PIECE;
+
+	const int BLACK_KNIGHT_COUNT = std::countr_one(BOARD.pieces[black_knight]);
+	const int BLACK_BISHOP_COUNT = std::countr_one(BOARD.pieces[black_bishop]);
+
+	const bool BLACK_VALID_SET = (BLACK_KNIGHT_COUNT + BLACK_BISHOP_COUNT) <= MAX_PIECE;
+
+	const bool EXACT_MINOR_PIECE_AMOUNT = WHITE_VALID_SET + BLACK_VALID_SET;
+
+	//inspect whether any other nonincluded pieces pollute the board
+	all_board ^= BOARD.pieces[white_knight];
+	all_board ^= BOARD.pieces[white_bishop];
+	all_board ^= BOARD.pieces[black_knight];
+	all_board ^= BOARD.pieces[black_bishop];
+
+	const bool NO_LEFTOVER_PIECES = (all_board == 0ULL);
+
+	//both sides:
+	//only kings + optionally : {1 knight or 1 bishop}
+	draw_conditions.insufficient_material = ONLY_KINGS + (EXACT_MINOR_PIECE_AMOUNT * NO_LEFTOVER_PIECES);
+}
