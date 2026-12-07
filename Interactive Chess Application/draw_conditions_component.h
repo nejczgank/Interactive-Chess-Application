@@ -5,7 +5,6 @@ struct DrawConditionsComponent
 	bool insufficient_material = false;
 	bool fifty_move_draw = false;
 	bool threefold_repetition = false;
-	bool any_draw = false;
 	
 	bool any_draw() const
 	{
