@@ -1,12 +1,17 @@
 #pragma once
 struct DrawConditionsComponent
 {
-	bool stalemate = 0;
-	bool insufficient_material = 0;
-	bool fifty_move_draw = 0;
-	bool threefold_repetition = 0;
-
-	bool any_draw = stalemate | insufficient_material | fifty_move_draw | threefold_repetition;
+	bool stalemate = false;
+	bool insufficient_material = false;
+	bool fifty_move_draw = false;
+	bool threefold_repetition = false;
+	bool any_draw = false;
+	
+	bool any_draw() const
+	{
+		return stalemate || insufficient_material || fifty_move_draw || threefold_repetition;
+	}
+	
 };
 
 struct FiftyMoveDrawComponent
