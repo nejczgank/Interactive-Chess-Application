@@ -20,3 +20,8 @@ struct FiftyMoveDrawComponent
 	uint64_t pawn_board{};
 	uint64_t all_boards{};
 };
+
+struct InsufficientMaterialDraw
+{
+	
+};
