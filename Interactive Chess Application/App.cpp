@@ -23,6 +23,8 @@
 #include "player_input_flags.h"
 #include "castling_data_component.h"
 #include "castling_validation_system.h"
+#include "draw_conditions_component.h"
+#include "draw_conditions_system.h"
 
 namespace App
 {
@@ -100,6 +102,12 @@ int main() {
 	int eval_check{};
 	int prev_check{};
 
+	//Initialize draw conditions
+	DrawConditionsComponent draw_conditions{};
+
+	//Initialize fifty move draw data
+	FiftyMoveDrawComponent fifty_move_draw_data{};
+
 	while (true) {
 		//---------------//---------------//--------------- PREPERATION ---------------//---------------//---------------//---------------
 		//Draw board
@@ -119,6 +127,10 @@ int main() {
 			PlayerInput::invalidPick();
 			continue;
 		} 
+		//---------------//---------------//--------------- UPDATE DRAW STATE ---------------//---------------//---------------//---------------
+		//update individual draw states
+		DrawConditionsSystem::setFiftyMoveDrawState(game_state_ctx, fifty_move_draw_data);
+
 		//---------------//---------------//--------------- MOVEMENT VALIDATION ---------------//---------------//---------------//---------------
 		//Obtain movement data for the picked piece
 		GetMovementInfoSystem::pickingInfo(board, movement_data);
@@ -205,6 +217,9 @@ int main() {
 			return 0;
 		};
 
+		//if eval is 0 and the enemy only has a king left
+
+
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
 		//Update the board with new values
@@ -226,6 +241,15 @@ int main() {
 
 		//previous check state
 		prev_check = eval_check;
+		//---------------//---------------//--------------- CHECK FOR DRAWS / GAME ENDING CONDITION ---------------//---------------//---------------
+
+		DrawConditionsSystem::fiftyMoveDraw(game_state_ctx, draw_conditions, fifty_move_draw_data);
+
+		if (draw_conditions.any_draw)
+		{
+			std::cout << "Draw!\n\n\n";
+		}
+
 		//---------------//---------------//---------------//---------------//---------------//---------------//---------------//---------------
 	}
 
