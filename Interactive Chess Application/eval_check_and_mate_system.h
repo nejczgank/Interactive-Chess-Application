@@ -23,6 +23,7 @@
 #include "check_type_eval_flags_info.h"
 #include "eval_board_state_edit_info.h"
 #include "check_or_checkmate_block.h"
+#include "switch_teams_component.h"
 
 class EvalCheckAndMateSystem {
 public:
@@ -31,6 +32,11 @@ public:
 	//castling check and checkmate validation
 	static int isCastlingSquareAttacked(GameStateContextComponent& game_state_ctx, const int PICKED_SQ_IDX, ExtractPathComponent& path_data, CheckOrCheckmateBlock::eval_flags check_or_checkmate_block);
 	static int checkmateHandler(GameStateContextComponent&);
+	
+	//dual use checkmate function
+	static inline void performSwitch(GameStateContextComponent&, SwitchTeamsComponent&);
+	static bool canKingMove(GameStateContextComponent&);
+	static inline int calcPickedPieceType(const GameStateContextComponent&, uint64_t);
 private:
 	//intermediary struct definitions
 	struct FoundOccupation
@@ -44,14 +50,6 @@ private:
 		int imposed_check_sq_idx{};
 		int discovered_check_sq_idx{};
 		int processed_sq_idx{};
-	};
-
-	struct SwitchTeamsComponent
-	{
-		uint64_t allies{};
-		uint64_t enemies{};
-		uint64_t attacker_color{};
-		uint64_t defender_color{};
 	};
 
 	struct ValidPiecePlacementsContext
@@ -100,10 +98,10 @@ private:
 	static bool evalBlockerEligibility(GameStateContextComponent&, uint64_t, const int, const uint64_t, ExtractPathComponent&);
 	static uint64_t findBlockers(GameStateContextComponent&, const int);
 	static inline void setNewPickedSquareIdx(GameStateContextComponent&, const int);
-	static inline void performSwitch(GameStateContextComponent&, SwitchTeamsComponent&);
+	//static inline void performSwitch(GameStateContextComponent&, SwitchTeamsComponent&);
 	static inline uint64_t calcAllyKingMask(const GameStateContextComponent&);
 	static bool processBlockers(GameStateContextComponent&, ProcessBlockersContext&, ExtractPathComponent&);
-	static inline int calcPickedPieceType(const GameStateContextComponent&, uint64_t);
+	//static inline int calcPickedPieceType(const GameStateContextComponent&, uint64_t);
 	static int evalOneBlocker(GameStateContextComponent&, ValidPiecePlacementsContext&, CheckTypeFlagsInfo::eval_flags, const int, ExtractPathComponent&);
 	static inline void restoreMovementState(GameStateContextComponent&, SwitchTeamsComponent&, HoldMovementDataComponent&);
 	
@@ -111,7 +109,7 @@ private:
 	static int isKingCheckmate(GameStateContextComponent&, const uint64_t);
 	static uint64_t getAttackerPath(GameStateContextComponent&);
 	static bool isBlockPossible(GameStateContextComponent&, const uint64_t);
-	static bool canKingMove(GameStateContextComponent&);
+	//static bool canKingMove(GameStateContextComponent&);
 	static KingMovementComponent findKingMoves(GameStateContextComponent&, SwitchTeamsComponent&, HoldMovementDataComponent&);
 	static inline void kingMoveReversal(GameStateContextComponent&, HoldMovementDataComponent&);
 	static inline int calcPieceTypeInfo(GameStateContextComponent&, uint64_t);

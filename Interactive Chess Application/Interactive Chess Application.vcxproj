@@ -159,6 +159,7 @@
     <ClInclude Include="player_input_flags.h" />
     <ClInclude Include="processed_square_info.h" />
     <ClInclude Include="stalemate_data_component.h" />
+    <ClInclude Include="switch_teams_component.h" />
     <ClInclude Include="trace_path_component.h" />
     <ClInclude Include="en_passant_state_component.h" />
     <ClInclude Include="which_player_info.h" />

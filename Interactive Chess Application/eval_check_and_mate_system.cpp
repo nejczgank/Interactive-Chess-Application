@@ -142,7 +142,7 @@ inline void EvalCheckAndMateSystem::switchTeams(GameStateContextComponent& game_
 	game_state_ctx.movement_data.defender_color = (IF_IMPOSING & defender_color) | (~IF_IMPOSING & game_state_ctx.movement_data.defender_color);
 }
 
-inline EvalCheckAndMateSystem::SwitchTeamsComponent EvalCheckAndMateSystem::getSwitchedTeamsData(const GameStateContextComponent& game_state_ctx)
+inline SwitchTeamsComponent EvalCheckAndMateSystem::getSwitchedTeamsData(const GameStateContextComponent& game_state_ctx)
 {
 	SwitchTeamsComponent switch_teams_bundle
 	{

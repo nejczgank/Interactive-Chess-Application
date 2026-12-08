@@ -21,7 +21,3 @@ struct FiftyMoveDrawComponent
 	uint64_t all_boards{};
 };
 
-struct InsufficientMaterialDraw
-{
-	
-};
