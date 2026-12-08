@@ -104,6 +104,8 @@ void DrawConditionsSystem::stalemateDraw(GameStateContextComponent& game_state_c
 	* Pinned pieces can also populate the board, while having nowhere to go, thus invoking a stalemate.
 	*/
 	
+	using enum pieceInfo::piece;
+
 	auto& [board, movement_data, _1, _2, _3] = game_state_ctx;
 
 	//find whether the king has anywhere to move. if it does then there is no stalemate
@@ -124,10 +126,12 @@ void DrawConditionsSystem::stalemateDraw(GameStateContextComponent& game_state_c
 
 	//copy all defenders pieces
 	uint64_t ally_pieces = movement_data.allies;
+	const int KING_COLOR = white_king * (1 - movement_data.attacker_color) + black_king * movement_data.attacker_color;
+	ally_pieces &= ~(board.pieces[KING_COLOR]); // exclude the king from evaluated pieces
 	uint64_t constexpr NO_MOVEMENT = 0ULL;
 	int constexpr DISCOVERED_CHECK = 1;
 
-	//cycle through each bit and consequitively remove them
+	//cycle through each bit and consecutively remove them
 	while (ally_pieces)
 	{
 		uint64_t curr_ally = (0ULL - ally_pieces) & ally_pieces; //lsb
