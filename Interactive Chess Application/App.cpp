@@ -94,8 +94,8 @@ int main() {
 	};
 
 	//Initialize player turn state
-	bool white_turn = 1;
-	bool black_turn = 0;
+	bool white_turn = 0;
+	bool black_turn = 1;
 
 	//Initialize checkmate data
 	std::string winner{};
@@ -216,10 +216,6 @@ int main() {
 
 			return 0;
 		};
-
-		//if eval is 0 and the enemy only has a king left
-
-
 		//---------------//---------------//--------------- UPDATE STATE ---------------//---------------//---------------//---------------
 
 		//Update the board with new values
@@ -245,10 +241,13 @@ int main() {
 
 		DrawConditionsSystem::fiftyMoveDraw(game_state_ctx, draw_conditions, fifty_move_draw_data);
 		DrawConditionsSystem::insufficientMaterialDraw(game_state_ctx, draw_conditions);
+		DrawConditionsSystem::stalemateDraw(game_state_ctx, draw_conditions, valid_piece_placement);
+		//threefold repetition
 
-		if (draw_conditions.any_draw())
+		if (draw_conditions.any_draw()) //search all draws
 		{
 			std::cout << "Draw!\n\n\n";
+			return 0;
 		}
 
 		//---------------//---------------//---------------//---------------//---------------//---------------//---------------//---------------
