@@ -94,8 +94,8 @@ int main() {
 	};
 
 	//Initialize player turn state
-	bool white_turn = 0;
-	bool black_turn = 1;
+	bool white_turn = 1;
+	bool black_turn = 0;
 
 	//Initialize checkmate data
 	std::string winner{};
