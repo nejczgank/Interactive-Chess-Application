@@ -242,7 +242,6 @@ int main() {
 		DrawConditionsSystem::fiftyMoveDraw(game_state_ctx, draw_conditions, fifty_move_draw_data);
 		DrawConditionsSystem::insufficientMaterialDraw(game_state_ctx, draw_conditions);
 		DrawConditionsSystem::stalemateDraw(game_state_ctx, draw_conditions, valid_piece_placement);
-		//threefold repetition
 
 		if (draw_conditions.any_draw()) //search all draws
 		{
