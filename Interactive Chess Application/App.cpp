@@ -246,6 +246,7 @@ int main() {
 
 		if (draw_conditions.any_draw()) //search all draws
 		{
+			Display::displayBoard(&board);
 			std::cout << "Draw!\n\n\n";
 			return 0;
 		}
