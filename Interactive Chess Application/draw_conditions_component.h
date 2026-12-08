@@ -10,7 +10,6 @@ struct DrawConditionsComponent
 	{
 		return stalemate || insufficient_material || fifty_move_draw || threefold_repetition;
 	}
-	
 };
 
 struct FiftyMoveDrawComponent
@@ -20,4 +19,3 @@ struct FiftyMoveDrawComponent
 	uint64_t pawn_board{};
 	uint64_t all_boards{};
 };
-
